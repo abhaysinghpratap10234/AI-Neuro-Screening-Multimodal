@@ -1,0 +1,154 @@
+{
+  "autismbd_5fold_cv": [
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.7647619047619048,
+      "Precision": 0.8333333333333334,
+      "Recall": 0.7,
+      "F1": 0.7456582633053221,
+      "ROC_AUC": 0.8423469387755101,
+      "TN": 30,
+      "FP": 6,
+      "FN": 11,
+      "TP": 25
+    },
+    {
+      "Model": "Random Forest",
+      "Accuracy": 0.8076190476190476,
+      "Precision": 0.8928571428571429,
+      "Recall": 0.7357142857142858,
+      "F1": 0.7674725274725274,
+      "ROC_AUC": 0.9137755102040817,
+      "TN": 32,
+      "FP": 4,
+      "FN": 10,
+      "TP": 26
+    }
+  ],
+  "behavioral_arff_5fold_cv": [
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.9965517241379309,
+      "Precision": 0.993103448275862,
+      "Recall": 1.0,
+      "F1": 0.9964912280701753,
+      "ROC_AUC": 1.0,
+      "TN": 150,
+      "FP": 1,
+      "FN": 0,
+      "TP": 141
+    },
+    {
+      "Model": "Support Vector Machine",
+      "Accuracy": 0.9760958503798948,
+      "Precision": 0.9793103448275862,
+      "Recall": 0.9716748768472907,
+      "F1": 0.97518341307815,
+      "ROC_AUC": 0.9967522114518779,
+      "TN": 148,
+      "FP": 3,
+      "FN": 4,
+      "TP": 137
+    },
+    {
+      "Model": "Random Forest",
+      "Accuracy": 0.911104617182934,
+      "Precision": 0.9076855915476605,
+      "Recall": 0.9150246305418719,
+      "F1": 0.9092679890260758,
+      "ROC_AUC": 0.9806335081307272,
+      "TN": 137,
+      "FP": 14,
+      "FN": 12,
+      "TP": 129
+    }
+  ],
+  "sfari_5fold_cv": [
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.5738095238095238,
+      "Precision": 0.6606837606837607,
+      "Recall": 0.6038461538461539,
+      "F1": 0.6241758241758242,
+      "ROC_AUC": 0.5823717948717949,
+      "TN": 21,
+      "FP": 19,
+      "FN": 25,
+      "TP": 38
+    },
+    {
+      "Model": "Random Forest",
+      "Accuracy": 0.5833333333333333,
+      "Precision": 0.6743589743589744,
+      "Recall": 0.6653846153846155,
+      "F1": 0.6633912324234904,
+      "ROC_AUC": 0.5681891025641026,
+      "TN": 18,
+      "FP": 22,
+      "FN": 21,
+      "TP": 42
+    }
+  ],
+  "mendeley_5fold_cv": [
+    {
+      "Model": "Combined EEG+MCHAT (Random Forest)",
+      "Accuracy": 0.5733333333333333,
+      "Precision": 0.5333333333333333,
+      "Recall": 0.4666666666666666,
+      "F1": 0.4876190476190477,
+      "ROC_AUC": 0.8,
+      "TN": 9,
+      "FP": 4,
+      "FN": 8,
+      "TP": 7
+    },
+    {
+      "Model": "Combined EEG+MCHAT (Logistic Regression)",
+      "Accuracy": 0.6466666666666666,
+      "Precision": 0.7033333333333334,
+      "Recall": 0.6666666666666667,
+      "F1": 0.6347619047619047,
+      "ROC_AUC": 0.7222222222222222,
+      "TN": 8,
+      "FP": 5,
+      "FN": 5,
+      "TP": 10
+    },
+    {
+      "Model": "EEG-Only (Random Forest)",
+      "Accuracy": 0.62,
+      "Precision": 0.6333333333333333,
+      "Recall": 0.6666666666666666,
+      "F1": 0.6476190476190476,
+      "ROC_AUC": 0.7666666666666666,
+      "TN": 7,
+      "FP": 6,
+      "FN": 5,
+      "TP": 10
+    },
+    {
+      "Model": "M-CHAT-Only (Random Forest)",
+      "Accuracy": 0.5933333333333333,
+      "Precision": 0.47000000000000003,
+      "Recall": 0.4666666666666666,
+      "F1": 0.42142857142857143,
+      "ROC_AUC": 0.6666666666666667,
+      "TN": 10,
+      "FP": 3,
+      "FN": 8,
+      "TP": 7
+    },
+    {
+      "Model": "M-CHAT-Only (Logistic Regression)",
+      "Accuracy": 0.44666666666666666,
+      "Precision": 0.34,
+      "Recall": 0.4666666666666666,
+      "F1": 0.38,
+      "ROC_AUC": 0.5555555555555556,
+      "TN": 6,
+      "FP": 7,
+      "FN": 8,
+      "TP": 7
+    }
+  ]
+}

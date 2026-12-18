@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner disclaimer">
+    <span>⚠️</span>
+    <div>
+        <strong>Eye-Tracking Prediction Notice:</strong> Supply eye-tracking data via a <strong>live 24-second webcam test</strong> (powered offline by MediaPipe FaceLandmarker) or by <strong>uploading an AutismBD-format <code>.csv</code> file</strong>. Predictions use the resolution-independent normalized model trained on 72 AutismBD participants and are strictly for academic research—not a clinical diagnosis.
+    </div>
+</div>
+
+<!-- Server-rendered CSV result OR JS-populated Webcam result -->
+{% if eye_result %}
+<div class="risk-banner risk-{{ eye_result.banner_tier }}" id="eye-result-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px;">
+            <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 800;">
+                Eye-Tracking Research Pattern Alignment ({{ eye_result.primary_model }})
+            </div>
+            <h2 style="font-size: 28px; font-weight: 800; margin: 6px 0 6px;">
+                {{ eye_result.dominant_pct }}% {{ eye_result.predicted_group }}-Aligned Pattern
+            </h2>
+            <p style="font-size: 13.5px; margin-bottom: 6px;">
+                <strong>Input Source:</strong> {{ eye_result.source_info }}<br>
+                <span style="font-size: 12.5px; color: var(--ink-700);">Reflects statistical similarity to research cohorts—not a medical diagnosis.</span>
+            </p>
+            {% if eye_result.secondary_model %}
+            <p style="font-size: 13px;">
+                <strong>{{ eye_result.secondary_model }} Comparison:</strong>
+                {{ eye_result.secondary_asd_pct }}% ASD &nbsp;|&nbsp; {{ eye_result.secondary_td_pct }}% TD
+            </p>
+            {% endif %}
+            <div class="no-print" style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+                {% if report_id %}
+                <a href="{{ url_for('download_report', report_id=report_id) }}" class="btn btn-primary" style="font-size: 13px;">
+                    <span>📄</span> Download PDF Report
+                </a>
+                {% endif %}
+                <button type="button" class="btn btn-secondary" onclick="window.print()" style="font-size: 13px;">
+                    <span>🖨️</span> Print Summary
+                </button>
+            </div>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.92); padding: 18px 22px; border-radius: 14px; min-width: 290px; border: 1px solid rgba(0,0,0,0.08);">
+            <div class="progress-bar-wrapper" style="margin-top: 0;">
+                <div class="progress-header">
+                    <span><strong>ASD-Aligned Pattern</strong></span>
+                    <strong style="color: #dc2626;">{{ eye_result.asd_pct }}%</strong>
+                </div>
+                <div class="progress-track" style="height: 11px;">
+                    <div class="progress-fill" style="width: {{ eye_result.asd_pct }}%; background: #ef4444;"></div>
+                </div>
+            </div>
+            <div class="progress-bar-wrapper" style="margin-bottom: 0;">
+                <div class="progress-header">
+                    <span><strong>TD-Aligned Pattern</strong></span>
+                    <strong style="color: #059669;">{{ eye_result.td_pct }}%</strong>
+                </div>
+                <div class="progress-track" style="height: 11px;">
+                    <div class="progress-fill" style="width: {{ eye_result.td_pct }}%; background: #10b981;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if eye_result.summary_metrics %}
+    <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        {% for k, v in eye_result.summary_metrics.items() %}
+        <div style="background: rgba(255,255,255,0.92); padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.08); font-size: 12.5px;">
+            <span style="color: var(--ink-500); font-weight: 600;">{{ k }}:</span>
+            <strong style="color: var(--navy-900);">{{ v }}</strong>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if eye_result.plot_b64 %}
+    <div style="margin-top: 18px; background: #ffffff; border-radius: 12px; padding: 14px; border: 1px solid rgba(0,0,0,0.08); text-align: center;">
+        <img src="data:image/png;base64,{{ eye_result.plot_b64 }}" alt="Eye-Tracking Session Plot" style="max-width: 100%; height: auto; border-radius: 8px;">
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Container populated dynamically after Live Webcam capture -->
+<div id="webcam-result-container" style="display: none;"></div>
+
+<!-- Mode Tabs -->
+<div class="tab-bar">
+    <button type="button" id="btn-eye-webcam" class="btn {{ 'btn-primary' if active_mode != 'csv' else 'btn-secondary' }}" onclick="switchEyeMode('webcam')">
+        <span>📷</span> Live Webcam Eye-Tracking Test (24s)
+    </button>
+    <button type="button" id="btn-eye-csv" class="btn {{ 'btn-primary' if active_mode == 'csv' else 'btn-secondary' }}" onclick="switchEyeMode('csv')">
+        <span>📁</span> Upload Eye-Tracking CSV
+    </button>
+</div>
+
+<!-- MODE 1: LIVE WEBCAM TEST -->
+<div id="panel-eye-webcam" class="card" style="display: {{ 'none' if active_mode == 'csv' else 'block' }};">
+    <div class="card-header">
+        <div>
+            <h2>Live Browser Webcam Eye-Tracking Test (Offline MediaPipe)</h2>
+            <div class="card-subtitle">Follow the moving teal target dot with your eyes for 24 seconds (Middle → Left → Right → Up → Down → Blink)</div>
+        </div>
+        <span class="badge badge-teal" id="mp-status-badge">Ready to Initialize</span>
+    </div>
+
+    <div class="alert-banner info" style="margin-bottom: 16px;">
+        <span>🔒</span>
+        <div>
+            <strong>Webcam Privacy Guarantee:</strong> Your webcam video is processed <strong>locally inside your browser</strong> and is <strong>never recorded, uploaded, or stored on external servers</strong>. Only numeric eye/head landmarks stay local.
+        </div>
+    </div>
+
+    <div id="webcam-error-box" class="alert-banner warning" style="display: none; margin-bottom: 16px;">
+        <span>⚠️</span>
+        <div id="webcam-error-text"></div>
+    </div>
+
+    <div class="grid-split" style="align-items: start;">
+        <!-- Guided Stimulus Target Box -->
+        <div>
+            <div id="stimulus-stage" style="position: relative; width: 100%; height: 340px; background: #0b1e33; border-radius: 14px; overflow: hidden; border: 2px solid #0d9488; display: flex; align-items: center; justify-content: center;">
+                <div id="stimulus-instruction" style="color: #e2e8f0; font-size: 20px; font-weight: 800; text-align: center; padding: 20px; z-index: 2;">
+                    Click "Start Webcam Test" below and allow camera access.
+                </div>
+                <div id="target-dot" style="display: none; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #14b8a6; border: 4px solid #ffffff; box-shadow: 0 0 22px rgba(20,184,166,0.9); transform: translate(-50%, -50%); transition: left 0.35s ease, top 0.35s ease;"></div>
+            </div>
+
+            <div style="margin-top: 14px;">
+                <div class="progress-header">
+                    <span id="stage-label">Progress: Waiting to start</span>
+                    <strong id="timer-label">0 / 24s</strong>
+                </div>
+                <div class="progress-track" style="height: 10px;">
+                    <div class="progress-fill" id="webcam-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="btn-start-webcam" class="btn btn-primary" style="padding: 12px 22px;">
+                    <span>📷</span> Start Webcam Test (24s)
+                </button>
+                <button type="button" id="btn-stop-webcam" class="btn btn-secondary" style="display: none;">
+                    <span>⏹️</span> Stop Early
+                </button>
+            </div>
+        </div>
+
+        <!-- Webcam Preview & Telemetry -->
+        <div style="background: var(--slate-50); padding: 14px; border-radius: 14px; border: 1px solid var(--border);">
+            <video id="webcam-video" autoplay playsinline muted style="width: 100%; border-radius: 10px; background: #0f172a; transform: scaleX(-1);"></video>
+            <div style="margin-top: 12px; font-size: 12.5px; color: var(--ink-700); line-height: 1.7;">
+                <div><strong>Face Tracking:</strong> <span id="tele-face">Idle</span></div>
+                <div><strong>Frames Recorded:</strong> <span id="tele-frames">0</span></div>
+                <div><strong>Eye Aspect Ratio (EAR):</strong> <span id="tele-ear">-</span></div>
+                <div><strong>Head Yaw / Pitch:</strong> <span id="tele-pose">-</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODE 2: CSV UPLOAD -->
+<div id="panel-eye-csv" class="card" style="display: {{ 'block' if active_mode == 'csv' else 'none' }};">
+    <div class="card-header">
+        <div>
+            <h2>Upload AutismBD Eye-Tracking CSV</h2>
+            <div class="card-subtitle">Upload a recorded CSV file (e.g., from <code>datasets/AutismBD/TD/</code> or <code>ASD/</code>)</div>
+        </div>
+        <span class="badge badge-navy">85 Normalized Features</span>
+    </div>
+
+    <form method="post" action="{{ url_for('eye_quiz') }}" enctype="multipart/form-data">
+        <div style="padding: 22px; border: 2px dashed #94a3b8; border-radius: 14px; background: var(--slate-50); margin-bottom: 16px;">
+            <label for="eye_csv_file">Select Eye-Tracking Recording (<code>.csv</code>):</label>
+            <input type="file" name="eye_csv_file" id="eye_csv_file" accept=".csv" required style="padding: 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px;">
+            <p style="font-size: 12px; color: var(--ink-500); margin-top: 8px;">
+                Sample files on your PC: <code>C:\projects\CAPSTONE\AI_Neuro_Screening_Multimodal\datasets\AutismBD\TD\TD_1004.csv</code> or <code>ASD\ASD_1001.csv</code>
+            </p>
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">
+            <span>👁️</span> Analyze Eye-Tracking CSV &amp; Predict (%)
+        </button>
+    </form>
+</div>
+
+<script>
+function switchEyeMode(mode) {
+    document.getElementById('panel-eye-webcam').style.display = (mode === 'webcam') ? 'block' : 'none';
+    document.getElementById('panel-eye-csv').style.display = (mode === 'csv') ? 'block' : 'none';
+    document.getElementById('btn-eye-webcam').className = (mode === 'webcam') ? 'btn btn-primary' : 'btn btn-secondary';
+    document.getElementById('btn-eye-csv').className = (mode === 'csv') ? 'btn btn-primary' : 'btn btn-secondary';
+}
+</script>
+
+<script type="module">
+import { FilesetResolver, FaceLandmarker } from "{{ url_for('static', filename='mediapipe/vision_bundle.mjs') }}";
+
+const STAGES = [
+    { cmd: "MIDDLE", text: "Look at the CENTER dot", x: "50%", y: "50%", dur: 4 },
+    { cmd: "LEFT",   text: "Look at the LEFT dot",   x: "12%", y: "50%", dur: 4 },
+    { cmd: "RIGHT",  text: "Look at the RIGHT dot",  x: "88%", y: "50%", dur: 4 },
+    { cmd: "UP",     text: "Look at the TOP dot",    x: "50%", y: "15%", dur: 4 },
+    { cmd: "DOWN",   text: "Look at the BOTTOM dot", x: "50%", y: "85%", dur: 4 },
+    { cmd: "BLINK",  text: "Blink Naturally 3–4 times", x: "50%", y: "50%", dur: 4 },
+];
+
+let faceLandmarker = null;
+let stream = null;
+let running = false;
+let frames = [];
+let startTimeMs = 0;
+
+function dist(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function calcEAR(lm, idx) {
+    // 6 landmarks: p1, p2, p3, p4, p5, p6
+    const v1 = dist(lm[idx[1]], lm[idx[5]]);
+    const v2 = dist(lm[idx[2]], lm[idx[4]]);
+    const h = dist(lm[idx[0]], lm[idx[3]]);
+    return h > 0 ? (v1 + v2) / (2.0 * h) : 0.0;
+}
+
+function matrixToEulerDeg(m) {
+    // Column-major 4x4 transformation matrix from MediaPipe
+    const r00 = m[0], r10 = m[1], r20 = m[2];
+    const r21 = m[6], r22 = m[10];
+    const sy = Math.sqrt(r00 * r00 + r10 * r10);
+    let pitch = 0, yaw = 0, roll = 0;
+    if (sy > 1e-6) {
+        pitch = Math.atan2(r21, r22) * (180 / Math.PI);
+        yaw = Math.atan2(-r20, sy) * (180 / Math.PI);
+        roll = Math.atan2(r10, r00) * (180 / Math.PI);
+    }
+    return { yaw, pitch, roll };
+}
+
+async function initModel() {
+    if (faceLandmarker) return;
+    const badge = document.getElementById("mp-status-badge");
+    badge.textContent = "Loading Offline MediaPipe...";
+    const fileset = await FilesetResolver.forVisionTasks("{{ url_for('static', filename='mediapipe/wasm') }}");
+    faceLandmarker = await FaceLandmarker.createFromOptions(fileset, {
+        baseOptions: {
+            modelAssetPath: "{{ url_for('static', filename='mediapipe/face_landmarker.task') }}",
+            delegate: "CPU",
+        },
+        outputFacialTransformationMatrixes: true,
+        runningMode: "VIDEO",
+        numFaces: 1,
+    });
+    badge.textContent = "Model Ready (Offline)";
+}
+
+function renderWebcamResult(res) {
+    const container = document.getElementById("webcam-result-container");
+    const color = (res.banner_tier === "high") ? "#dc2626" : "#059669";
+    let metricsHtml = "";
+    for (const [k, v] of Object.entries(res.summary_metrics || {})) {
+        metricsHtml += `<div style="background:rgba(255,255,255,0.92);padding:8px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.08);font-size:12.5px;"><span style="color:var(--ink-500);font-weight:600;">${k}:</span> <strong>${v}</strong></div>`;
+    }
+    const pdfBtn = res.report_id
+        ? `<a href="/download-report/${res.report_id}" class="btn btn-primary" style="font-size:13px;"><span>📄</span> Download PDF Report</a>`
+        : "";
+    const plotHtml = res.plot_b64
+        ? `<div style="margin-top:18px;background:#fff;border-radius:12px;padding:14px;border:1px solid rgba(0,0,0,0.08);text-align:center;"><img src="data:image/png;base64,${res.plot_b64}" style="max-width:100%;height:auto;border-radius:8px;"></div>`
+        : "";
+
+    container.innerHTML = `
+        <div class="risk-banner risk-${res.banner_tier}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:260px;">
+                    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800;">Live Webcam Research Pattern Alignment (${res.primary_model})</div>
+                    <h2 style="font-size:28px;font-weight:800;margin:6px 0 6px;">${res.dominant_pct}% ${res.predicted_group}-Aligned Pattern</h2>
+                    <p style="font-size:13.5px;margin-bottom:6px;"><strong>Source:</strong> ${res.source_info}<br><span style="font-size:12.5px;color:var(--ink-700);">Reflects statistical similarity to research cohorts—not a medical diagnosis.</span></p>
+                    <p style="font-size:13px;"><strong>${res.secondary_model}:</strong> ${res.secondary_asd_pct}% ASD-Aligned | ${res.secondary_td_pct}% TD-Aligned</p>
+                    <div class="no-print" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+                        ${pdfBtn}
+                        <button type="button" class="btn btn-secondary" onclick="window.print()" style="font-size:13px;"><span>🖨️</span> Print Summary</button>
+                    </div>
+                </div>
+                <div style="background:rgba(255,255,255,0.92);padding:18px 22px;border-radius:14px;min-width:290px;border:1px solid rgba(0,0,0,0.08);">
+                    <div class="progress-bar-wrapper" style="margin-top:0;">
+                        <div class="progress-header"><span><strong>ASD-Aligned Pattern</strong></span><strong style="color:#dc2626;">${res.asd_pct}%</strong></div>
+                        <div class="progress-track" style="height:11px;"><div class="progress-fill" style="width:${res.asd_pct}%;background:#ef4444;"></div></div>
+                    </div>
+                    <div class="progress-bar-wrapper" style="margin-bottom:0;">
+                        <div class="progress-header"><span><strong>TD-Aligned Pattern</strong></span><strong style="color:#059669;">${res.td_pct}%</strong></div>
+                        <div class="progress-track" style="height:11px;"><div class="progress-fill" style="width:${res.td_pct}%;background:#10b981;"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">${metricsHtml}</div>
+            ${plotHtml}
+        </div>`;
+    container.style.display = "block";
+    container.scrollIntoView({ behavior: "smooth" });
+}
+
+async function finishSession() {
+    running = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    document.getElementById("btn-start-webcam").style.display = "inline-flex";
+    document.getElementById("btn-stop-webcam").style.display = "none";
+    document.getElementById("target-dot").style.display = "none";
+    document.getElementById("stimulus-instruction").textContent = "Analyzing recorded eye-tracking frames...";
+
+    try {
+        const resp = await fetch("{{ url_for('api_predict_eye_webcam') }}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ frames }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+            const errBox = document.getElementById("webcam-error-box");
+            document.getElementById("webcam-error-text").textContent = (data.error || "Prediction failed.") + " You can retry in good lighting or use the 'Upload Eye-Tracking CSV' tab.";
+            errBox.style.display = "flex";
+            document.getElementById("stimulus-instruction").textContent = "Could not complete analysis — see notice above.";
+            return;
+        }
+        document.getElementById("webcam-error-box").style.display = "none";
+        document.getElementById("stimulus-instruction").textContent = "Test Complete! See your ASD-Aligned vs TD-Aligned (%) result above.";
+        renderWebcamResult(data);
+    } catch (err) {
+        const errBox = document.getElementById("webcam-error-box");
+        document.getElementById("webcam-error-text").textContent = "Connection error while sending numeric landmarks locally: " + err.message;
+        errBox.style.display = "flex";
+    }
+}
+
+document.getElementById("btn-start-webcam").addEventListener("click", async () => {
+    const instr = document.getElementById("stimulus-instruction");
+    const dot = document.getElementById("target-dot");
+    const video = document.getElementById("webcam-video");
+    const errBox = document.getElementById("webcam-error-box");
+    errBox.style.display = "none";
+
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Webcam API not supported in this browser.");
+        }
+        await initModel();
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        video.srcObject = stream;
+        await video.play();
+    } catch (err) {
+        document.getElementById("webcam-error-text").textContent =
+            "Camera unavailable or permission denied (" + err.message + "). Please allow webcam access in your browser or use the 'Upload Eye-Tracking CSV' tab.";
+        errBox.style.display = "flex";
+        instr.textContent = "Camera access unavailable — see notice above.";
+        return;
+    }
+
+    frames = [];
+    running = true;
+    startTimeMs = performance.now();
+    document.getElementById("btn-start-webcam").style.display = "none";
+    document.getElementById("btn-stop-webcam").style.display = "inline-flex";
+    dot.style.display = "block";
+
+    const totalDur = STAGES.reduce((s, st) => s + st.dur, 0);
+
+    function step() {
+        if (!running) return;
+        const elapsedSec = (performance.now() - startTimeMs) / 1000.0;
+        if (elapsedSec >= totalDur) {
+            finishSession();
+            return;
+        }
+
+        // Determine active stimulus stage
+        let acc = 0, activeStage = STAGES[0];
+        for (const st of STAGES) {
+            if (elapsedSec < acc + st.dur) { activeStage = st; break; }
+            acc += st.dur;
+        }
+        instr.textContent = activeStage.text;
+        dot.style.left = activeStage.x;
+        dot.style.top = activeStage.y;
+        document.getElementById("stage-label").textContent = `Stage: ${activeStage.cmd}`;
+        document.getElementById("timer-label").textContent = `${elapsedSec.toFixed(1)} / ${totalDur}s`;
+        document.getElementById("webcam-progress").style.width = `${(elapsedSec / totalDur) * 100}%`;
+
+        if (video.readyState >= 2) {
+            const res = faceLandmarker.detectForVideo(video, performance.now());
+            if (res.faceLandmarks && res.faceLandmarks.length > 0) {
+                const lm = res.faceLandmarks[0];
+                const lEar = calcEAR(lm, [33, 160, 158, 133, 153, 144]);
+                const rEar = calcEAR(lm, [362, 385, 387, 263, 373, 380]);
+                const lCenter = lm[468] || lm[33];
+                const rCenter = lm[473] || lm[263];
+
+                let blinkState = "OPEN";
+                if (lEar < 0.19 && rEar < 0.19) blinkState = "BOTH_BLINK";
+                else if (lEar < 0.19) blinkState = "LEFT_BLINK";
+                else if (rEar < 0.19) blinkState = "RIGHT_BLINK";
+
+                let pose = { yaw: 0, pitch: 0, roll: 0 };
+                if (res.facialTransformationMatrixes && res.facialTransformationMatrixes.length > 0) {
+                    pose = matrixToEulerDeg(res.facialTransformationMatrixes[0].data);
+                }
+
+                frames.push({
+                    timestamp: Number(elapsedSec.toFixed(3)),
+                    command: activeStage.cmd,
+                    left_eye_x: Number((lCenter.x * 640).toFixed(2)),
+                    left_eye_y: Number((lCenter.y * 480).toFixed(2)),
+                    right_eye_x: Number((rCenter.x * 640).toFixed(2)),
+                    right_eye_y: Number((rCenter.y * 480).toFixed(2)),
+                    ear_left: Number(lEar.toFixed(4)),
+                    ear_right: Number(rEar.toFixed(4)),
+                    blink_state: blinkState,
+                    head_yaw: Number(pose.yaw.toFixed(2)),
+                    head_pitch: Number(pose.pitch.toFixed(2)),
+                    head_roll: Number(pose.roll.toFixed(2)),
+                });
+
+                document.getElementById("tele-face").textContent = "Locked (" + blinkState + ")";
+                document.getElementById("tele-ear").textContent = ((lEar + rEar) / 2).toFixed(3);
+                document.getElementById("tele-pose").textContent = `${pose.yaw.toFixed(1)}° / ${pose.pitch.toFixed(1)}°`;
+            } else {
+                frames.push({
+                    timestamp: Number(elapsedSec.toFixed(3)),
+                    command: activeStage.cmd,
+                    left_eye_x: null, left_eye_y: null,
+                    right_eye_x: null, right_eye_y: null,
+                    ear_left: 0, ear_right: 0,
+                    blink_state: "NO_FACE",
+                    head_yaw: 0, head_pitch: 0, head_roll: 0,
+                });
+                document.getElementById("tele-face").textContent = "No face detected";
+            }
+            document.getElementById("tele-frames").textContent = frames.length;
+        }
+        requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+});
+
+document.getElementById("btn-stop-webcam").addEventListener("click", finishSession);
+</script>
+{% endblock %}

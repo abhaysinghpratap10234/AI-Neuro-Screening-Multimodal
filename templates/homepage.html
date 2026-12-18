@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- BOLDLY VISIBLE MEDICAL DISCLAIMER -->
+<div class="disclaimer-bold" role="alert">
+    <div class="disc-icon">🩺</div>
+    <div>
+        <h3>IMPORTANT MEDICAL DISCLAIMER — NOT A MEDICAL DIAGNOSIS</h3>
+        <p>
+            THIS WEBSITE PROVIDES <strong>PRELIMINARY SCREENING AND EDUCATIONAL INFORMATION ONLY</strong>. IT DOES <strong>NOT</strong> PROVIDE A MEDICAL DIAGNOSIS, CLINICAL ASSESSMENT, OR TREATMENT PLAN FOR AUTISM SPECTRUM DISORDER (ASD) OR ANY NEUROLOGICAL CONDITION. AI PREDICTIONS AND QUESTIONNAIRE SCORES ARE FOR ACADEMIC RESEARCH AND EARLY AWARENESS—ALWAYS CONSULT A QUALIFIED PEDIATRICIAN, DEVELOPMENTAL SPECIALIST, OR CHILD PSYCHOLOGIST FOR PROFESSIONAL EVALUATION.
+        </p>
+    </div>
+</div>
+
+<!-- 1. PROJECT INTRODUCTION -->
+<div class="card" style="background: linear-gradient(135deg, #0b1e33 0%, #132b45 100%); color: #ffffff; border: none; padding: 28px 30px;">
+    <span class="badge badge-teal" style="margin-bottom: 10px;">Final-Year Engineering Capstone · Research &amp; Awareness</span>
+    <h2 style="font-size: 25px; font-weight: 800; color: #ffffff; margin-bottom: 10px;">
+        AI-Driven Neurological Disorder Screening System
+    </h2>
+    <p style="font-size: 14.5px; color: #cbd5e1; line-height: 1.7; max-width: 860px; margin-bottom: 20px;">
+        Welcome to <strong>NeuroScreen AI</strong>—an accessible, locally hosted web application built to explore early, non-invasive screening support for <strong>Autism Spectrum Disorder (ASD)</strong>. The system brings together parent-reported developmental questionnaires (<strong>M-CHAT 23-Q</strong>), neurophysiological brainwave analysis (<strong>EEG</strong>), and webcam gaze tracking (<strong>Eye-Tracking</strong>) into one educational and preliminary screening platform.
+    </p>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('risk_screening') }}" class="btn btn-primary" style="padding: 12px 20px;">
+            <span>🩺</span> Start 23-Q M-CHAT Risk Quiz
+        </a>
+        <a href="{{ url_for('eeg_quiz') }}" class="btn btn-secondary">
+            <span>🧩</span> EEG Data Predictor
+        </a>
+        <a href="{{ url_for('eye_quiz') }}" class="btn btn-secondary">
+            <span>📷</span> Live Eye-Tracking Test
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+            <span>📊</span> View Research Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- 2. OVERVIEW OF AUTISM SPECTRUM DISORDER (ASD) -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Overview of Autism Spectrum Disorder (ASD)</h2>
+            <div class="card-subtitle">Understanding autism as a neurodevelopmental condition</div>
+        </div>
+        <span class="badge badge-navy">Educational Guide</span>
+    </div>
+    <p style="font-size: 14px; color: var(--ink-700); line-height: 1.75; margin-bottom: 12px;">
+        <strong>Autism Spectrum Disorder (ASD)</strong> is a <strong>neurodevelopmental condition</strong> that influences how a person communicates, interacts socially, processes sensory information, and experiences the world around them. Because brain development shapes each individual differently, autism is described as a <strong>spectrum</strong>—meaning abilities, strengths, and support needs vary widely from one child to another.
+    </p>
+    <p style="font-size: 14px; color: var(--ink-700); line-height: 1.75;">
+        ASD typically becomes noticeable in early childhood (often between 12 and 36 months) and is lifelong. With respectful understanding, early recognition, and individualized support, children on the autism spectrum can build strong communication, learning, and daily-living skills.
+    </p>
+</div>
+
+<!-- 3. COMMON SIGNS & 4. EARLY SIGNS PARENTS MAY OBSERVE -->
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Common Signs, Symptoms &amp; Characteristics</h2>
+                <div class="card-subtitle">Core developmental patterns across childhood</div>
+            </div>
+        </div>
+        <ul style="font-size: 13.5px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>Social Communication Differences:</strong> Difficulty starting or holding back-and-forth conversations, sharing emotions, or understanding social cues and facial expressions.</li>
+            <li><strong>Non-Verbal Communication:</strong> Reduced eye contact, fewer natural gestures (such as waving or pointing), or differences in tone of voice.</li>
+            <li><strong>Repetitive Behaviors &amp; Routines:</strong> Hand-flapping, finger movements near the eyes, lining up toys, repeating words (echolalia), or strong distress when daily routines change.</li>
+            <li><strong>Focused Interests:</strong> Deep, intense interest in specific topics, numbers, spinning wheels, or parts of objects.</li>
+            <li><strong>Sensory Sensitivities:</strong> Over-sensitivity or under-sensitivity to everyday noises (vacuums, crowds), bright lights, food textures, or touch.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Early Signs Parents &amp; Caregivers May Observe</h2>
+                <div class="card-subtitle">Key toddler &amp; preschool milestones to watch (12–30 months)</div>
+            </div>
+        </div>
+        <ul style="font-size: 13.5px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>Not Responding to Name:</strong> Consistently not turning or looking when their name is called (even when hearing is normal).</li>
+            <li><strong>Limited Joint Attention:</strong> Not pointing with an index finger to show interest, or not looking where a parent points across the room.</li>
+            <li><strong>Reduced Eye Contact &amp; Smiling Back:</strong> Rarely holding eye contact during play or not returning a caregiver's warm smile.</li>
+            <li><strong>Limited Imitation &amp; Pretend Play:</strong> Not copying simple actions (clapping, waving bye-bye) or not engaging in make-believe play (e.g., feeding a doll).</li>
+            <li><strong>Loss of Skills or Delayed Speech:</strong> Fewer words or babbling than expected for age, or losing previously learned words or social engagement.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- 5. IMPORTANCE OF EARLY SCREENING & 6. AVAILABLE SCREENING APPROACHES -->
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Importance of Early Screening &amp; Awareness</h2>
+                <div class="card-subtitle">Why timely preliminary checks matter</div>
+            </div>
+        </div>
+        <ul style="font-size: 13.5px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>Supports Brain Plasticity:</strong> The early toddler years (16–30 months) are a period of rapid brain growth when guided support has the strongest positive impact.</li>
+            <li><strong>Reduces Diagnostic Delays:</strong> Structured screening tools help caregivers recognize subtle signs earlier rather than waiting years for school-age difficulties.</li>
+            <li><strong>Empowers Families:</strong> Early awareness replaces uncertainty with clear observations parents can share directly with their pediatrician.</li>
+            <li><strong>Guides Personalized Support:</strong> Identifying specific areas—like speech, joint attention, or sensory comfort—helps connect children to targeted resources sooner.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Available Screening Approaches</h2>
+                <div class="card-subtitle">How preliminary screening &amp; clinical tools work</div>
+            </div>
+        </div>
+        <ul style="font-size: 13.5px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>Behavioral Questionnaires (e.g., M-CHAT):</strong> Short parent-answered checklists (such as our 23-question Hindi/English quiz) assessing toddler social, play, and communication behaviors.</li>
+            <li><strong>EEG Brainwave Analysis (Research):</strong> Non-invasive scalp sensors measure resting brain rhythms (Delta–Gamma) and signal complexity for neurophysiological research.</li>
+            <li><strong>Eye-Tracking Analysis (Research):</strong> Webcam or infrared tracking examines gaze patterns, blink rates, and visual attention toward targets.</li>
+            <li><strong>Clinical Diagnostic Evaluation:</strong> Comprehensive in-person assessment by specialists using standardized tools (e.g., ADOS-2, ADI-R, developmental history).</li>
+        </ul>
+    </div>
+</div>
+
+<!-- 7. PREVENTION, PRECAUTIONS, SUPPORT & CARE + 8. EARLY INTERVENTION GUIDANCE -->
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Prevention, Precautions, Support &amp; Care</h2>
+                <div class="card-subtitle">Evidence-based facts &amp; supportive family care</div>
+            </div>
+        </div>
+        <div style="padding: 12px 14px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; margin-bottom: 12px; font-size: 13.5px; color: #0c4a6e; line-height: 1.6;">
+            <strong>Key Medical Fact:</strong> Autism is a <strong>neurodevelopmental condition</strong> shaped largely by genetic and early brain-development factors. <strong>There is no guaranteed method to prevent autism.</strong>
+        </div>
+        <ul style="font-size: 13.5px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>General Prenatal &amp; Infant Precautions:</strong> Regular prenatal checkups, balanced maternal nutrition, avoiding alcohol/tobacco/unprescribed medications during pregnancy, and routine newborn health follow-ups support healthy overall brain development.</li>
+            <li><strong>Support &amp; Daily Care:</strong> Create predictable, calm routines, use clear visual cues, respect sensory sensitivities (quiet spaces, comfortable textures), and build on the child's natural interests and strengths.</li>
+            <li><strong>Family &amp; Caregiver Support:</strong> Connect with parent support groups and evidence-based caregiver training programs.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Early Intervention &amp; Professional Consultation</h2>
+                <div class="card-subtitle">Recommended next steps when concerns appear</div>
+            </div>
+        </div>
+        <ul style="font-size: 13.5px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>Who to Consult:</strong> Start with your <strong>pediatrician</strong>, who can refer you to a <strong>developmental pediatrician</strong>, <strong>child psychologist / psychiatrist</strong>, <strong>speech-language therapist</strong>, or <strong>occupational therapist</strong>.</li>
+            <li><strong>What Early Intervention Includes:</strong> Play-based social communication therapy, speech and language support, occupational therapy for motor and sensory needs, and parent-mediated home strategies.</li>
+            <li><strong>How to Prepare for Your Visit:</strong> Complete the <strong>M-CHAT Risk Quiz</strong>, download the <strong>PDF Screening Summary</strong>, and bring notes or short videos of behaviors you noticed at home.</li>
+            <li><strong>Do Not Wait for a Formal Label to Support Communication:</strong> Gentle face-to-face play, reading together, and hearing checks can begin right away.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- CLEAR PRIVACY STATEMENT -->
+<div class="card" style="background: #f0fdfa; border: 1px solid #99f6e4;">
+    <div class="card-header" style="border-bottom-color: #99f6e4;">
+        <div>
+            <h2>Privacy &amp; Local Processing Guarantee</h2>
+            <div class="card-subtitle">Your family's data and camera feed stay strictly private</div>
+        </div>
+        <span class="badge badge-teal">100% Local Processing</span>
+    </div>
+    <p style="font-size: 13.5px; color: #134e4a; line-height: 1.7;">
+        <strong>Privacy Statement:</strong> During the live eye-tracking test, <strong>webcam video is processed locally inside your browser</strong> using offline MediaPipe libraries and is <strong>never recorded, uploaded, or stored on external servers</strong>. Only numeric landmark coordinates and questionnaire responses stay locally on your computer for generating your screening summary and history log.
+    </p>
+</div>
+{% endblock %}

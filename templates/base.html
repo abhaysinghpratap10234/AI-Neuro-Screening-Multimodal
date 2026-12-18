@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} · NeuroScreen AI Multimodal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-title">NEURO<span>SCREEN</span> AI</div>
+                    <div class="brand-subtitle">EEG · Eye-Tracking · Behavioral</div>
+                </div>
+
+                <div class="nav-section-title">Screening &amp; Guidance</div>
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('homepage') }}" class="{{ 'active' if active == 'homepage' else '' }}">
+                            <span>🏠</span> Homepage
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('risk_screening') }}" class="{{ 'active' if active == 'risk_screening' else '' }}">
+                            <span>🩺</span> M-CHAT Risk Quiz
+                            <span class="nav-pill">23-Q</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('eeg_quiz') }}" class="{{ 'active' if active == 'eeg_quiz' else '' }}">
+                            <span>🧩</span> EEG Data Predictor
+                            <span class="nav-pill">EEG Only</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('eye_quiz') }}" class="{{ 'active' if active == 'eye_quiz' else '' }}">
+                            <span>📷</span> Eye Predictor
+                            <span class="nav-pill">Webcam</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('history') }}" class="{{ 'active' if active == 'history' else '' }}">
+                            <span>🕒</span> Screening History
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Research &amp; Analytics</div>
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' else '' }}">
+                            <span>📊</span> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('eeg_analysis') }}" class="{{ 'active' if active == 'eeg_analysis' else '' }}">
+                            <span>🧠</span> EEG Analysis
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('eye_tracking') }}" class="{{ 'active' if active == 'eye_tracking' else '' }}">
+                            <span>👁️</span> Eye-Tracking
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('analytics') }}" class="{{ 'active' if active == 'analytics' else '' }}">
+                            <span>📈</span> M-CHAT Analytics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('model_performance') }}" class="{{ 'active' if active == 'model_performance' else '' }}">
+                            <span>🎯</span> Model Benchmarks
+                        </a>
+                    </li>
+                    {# Hidden from website navigation per user request (code preserved in app.py & templates/)
+                    <li>
+                        <a href="{{ url_for('dataset_explorer') }}" class="{{ 'active' if active == 'dataset_explorer' else '' }}">
+                            <span>🗂️</span> Dataset Explorer
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('about') }}" class="{{ 'active' if active == 'about' else '' }}">
+                            <span>ℹ️</span> About Project
+                        </a>
+                    </li>
+                    #}
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="sidebar-badge">Multimodal Capstone v2</span>
+                <div>Integrates SFARI EEG (103), AutismBD Eye-Tracking (72), Mendeley EEG+M-CHAT (28), and Child ARFF (292).</div>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="page-eyebrow">AI-Driven Neurological Screening Research System</div>
+                    <h1>{{ title }}</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        <span>4 Datasets · Local Server</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert-banner {{ category if category else 'info' }}">
+                                <span>ℹ️</span>
+                                <div>{{ message }}</div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                <div>Preliminary Screening &amp; Educational Prototype · Not a medical diagnosis · <strong>Webcam video never leaves your browser · All data stays local</strong></div>
+                <div>No external servers · SFARI ds006780 · AutismBD · Mendeley EEG+M-CHAT</div>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

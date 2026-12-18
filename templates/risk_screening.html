@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner disclaimer">
+    <span>⚠️</span>
+    <div>
+        <strong data-en="Screening Disclaimer:" data-hi="स्क्रीनिंग अस्वीकरण:">Screening Disclaimer:</strong>
+        <span data-en="This 23-question M-CHAT screening tool estimates an exploratory screening risk percentage and risk level for academic research and awareness. It is NOT a medical diagnosis of Autism Spectrum Disorder. Always consult a qualified pediatrician or developmental specialist."
+              data-hi="यह 23-प्रश्नों वाला M-CHAT टूल केवल शैक्षणिक शोध और प्रारंभिक जागरूकता के लिए संभावित जोखिम प्रतिशत बताता है। यह ऑटिज़्म का चिकित्सकीय निदान (डायग्नोसिस) नहीं है। किसी योग्य बाल रोग विशेषज्ञ से परामर्श अवश्य लें।">
+            This 23-question M-CHAT screening tool estimates an exploratory screening risk percentage and risk level for academic research and awareness. It is <strong>not</strong> a medical diagnosis of Autism Spectrum Disorder. Always consult a qualified pediatrician or developmental specialist.
+        </span>
+    </div>
+</div>
+
+{% if mchat_result %}
+<div class="risk-banner risk-{{ mchat_result.risk_tier }}">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 280px;">
+            <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 800;">
+                23-Question M-CHAT Risk Screening Prediction
+            </div>
+            <h2 style="font-size: 26px; font-weight: 800; margin: 4px 0 8px;">
+                {{ mchat_result.risk_level }}
+            </h2>
+            <p style="font-size: 13.5px; margin-bottom: 8px;">
+                <strong>Child:</strong> {{ mchat_result.name }} &nbsp;|&nbsp;
+                <strong>Age:</strong> {{ mchat_result.age_months }} months &nbsp;|&nbsp;
+                <strong>Gender:</strong> {{ mchat_result.gender }} &nbsp;|&nbsp;
+                <strong>Family ASD:</strong> {{ mchat_result.family_asd }} &nbsp;|&nbsp;
+                <strong>Jaundice:</strong> {{ mchat_result.jaundice }} &nbsp;|&nbsp;
+                <strong>Chickenpox:</strong> {{ mchat_result.chickenpox }}
+            </p>
+            {% if mchat_result.age_notice %}
+            <div style="padding: 9px 12px; background: rgba(255,255,255,0.85); border-left: 4px solid #0284c7; border-radius: 6px; font-size: 12.5px; color: #0f172a; margin-bottom: 10px;">
+                <strong>ℹ️ {{ mchat_result.age_notice }}</strong>
+            </div>
+            {% endif %}
+            <p style="font-size: 14px; max-width: 760px; line-height: 1.6;">
+                {{ mchat_result.summary }}
+            </p>
+
+            <!-- Report Action Buttons -->
+            <div class="no-print" style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                {% if report_id %}
+                <a href="{{ url_for('download_report', report_id=report_id) }}" class="btn btn-primary" style="font-size: 13px;">
+                    <span>📄</span> Download PDF Report
+                </a>
+                {% endif %}
+                <button type="button" class="btn btn-secondary" onclick="window.print()" style="font-size: 13px;">
+                    <span>🖨️</span> Print Summary
+                </button>
+                <a href="{{ url_for('history', q=mchat_result.name) }}" class="btn btn-secondary" style="font-size: 13px;">
+                    <span>🕒</span> Track {{ mchat_result.name }}'s History
+                </a>
+            </div>
+        </div>
+
+        <!-- Prominent Risk Percentage Gauge Box -->
+        <div style="background: rgba(255,255,255,0.92); padding: 18px 22px; border-radius: 14px; min-width: 245px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+            <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink-500);">
+                Predicted Risk Percentage
+            </div>
+            <div style="font-size: 38px; font-weight: 800; color: {{ '#dc2626' if mchat_result.risk_tier == 'high' else ('#d97706' if mchat_result.risk_tier == 'moderate' else '#059669') }}; line-height: 1.1; margin: 6px 0 10px;">
+                {{ mchat_result.risk_percentage }}%
+            </div>
+            <div class="progress-track" style="height: 10px; margin-bottom: 10px;">
+                <div class="progress-fill" style="width: {{ mchat_result.risk_percentage }}%; background: {{ '#ef4444' if mchat_result.risk_tier == 'high' else ('#f59e0b' if mchat_result.risk_tier == 'moderate' else '#10b981') }};"></div>
+            </div>
+            <div style="font-size: 12px; color: var(--ink-700); line-height: 1.5;">
+                Flagged Items: <strong>{{ mchat_result.total_flags }} / 23</strong> ({{ mchat_result.mchat_flag_pct }}%)<br>
+                Critical Items Flagged: <strong>{{ mchat_result.critical_flags }} / 6</strong>
+            </div>
+            {% if mchat_result.ml_prob_asd is not none %}
+            <div style="font-size: 11.5px; color: var(--ink-500); margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0;">
+                Experimental Mendeley RF (n=28): <strong>{{ (mchat_result.ml_prob_asd * 100)|round(1) }}%</strong>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if mchat_result.flagged_items %}
+    <div style="margin-top: 18px; background: rgba(255,255,255,0.92); border-radius: 12px; padding: 16px; border: 1px solid rgba(0,0,0,0.08);">
+        <h4 style="font-size: 14px; color: var(--navy-900); margin-bottom: 10px;">Flagged Screening Observations ({{ mchat_result.flagged_items|length }})</h4>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Q#</th>
+                        <th>Domain</th>
+                        <th>Question</th>
+                        <th>Answer Given</th>
+                        <th>Typical Baseline</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in mchat_result.flagged_items %}
+                    <tr>
+                        <td><strong>Q{{ item.id }}</strong> {% if item.critical %}<span class="badge badge-warn">Critical</span>{% endif %}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.text }}</td>
+                        <td><span class="badge badge-asd">{{ item.answer }}</span></td>
+                        <td>{{ item.expected_typical }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if mchat_result.domain_guidance %}
+    <div style="margin-top: 16px; background: rgba(255,255,255,0.95); border-radius: 12px; padding: 16px; border: 1px solid rgba(0,0,0,0.08);">
+        <h4 style="font-size: 14px; color: var(--navy-900); margin-bottom: 10px;">
+            💡 Domain-Based Next Steps &amp; Early Activity Guidance
+        </h4>
+        <div class="grid-2" style="gap: 12px;">
+            {% for g in mchat_result.domain_guidance %}
+            <div style="padding: 12px; background: var(--slate-50); border-radius: 10px; border: 1px solid var(--border); font-size: 12.5px; line-height: 1.55;">
+                <strong style="color: var(--teal-700);">{{ g.domain }}:</strong>
+                <div style="color: var(--ink-700); margin-top: 4px;">{{ g.tip }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 data-en="23-Question M-CHAT Autism Risk Screening" data-hi="23-प्रश्नों वाली M-CHAT ऑटिज़्म जोखिम जांच">23-Question M-CHAT Autism Risk Screening</h2>
+            <div class="card-subtitle" data-en="Enter the child's background details and answer all 23 behavioral questions to predict screening risk percentage." data-hi="बच्चे का विवरण दर्ज करें और जोखिम प्रतिशत जानने के लिए सभी 23 व्यवहार प्रश्नों के उत्तर दें।">
+                Enter the child's background details and answer all 23 behavioral questions to predict screening risk percentage.
+            </div>
+        </div>
+        <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <!-- Bilingual Toggle -->
+            <div style="display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
+                <button type="button" id="lang-btn-en" class="btn btn-primary" onclick="setLanguage('en')" style="border-radius: 0; font-size: 12px; padding: 7px 12px;">
+                    English
+                </button>
+                <button type="button" id="lang-btn-hi" class="btn btn-secondary" onclick="setLanguage('hi')" style="border-radius: 0; font-size: 12px; padding: 7px 12px;">
+                    हिंदी (Hindi)
+                </button>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="fillMchatSample('low')" style="font-size: 12px; padding: 7px 12px;">
+                Demo: Typical Profile
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="fillMchatSample('high')" style="font-size: 12px; padding: 7px 12px;">
+                Demo: Elevated Risk Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- Live Completion Progress -->
+    <div style="margin-bottom: 20px; padding: 12px 16px; background: var(--slate-50); border-radius: var(--radius-md); border: 1px solid var(--border);">
+        <div class="progress-header">
+            <span data-en="M-CHAT Questionnaire Completion" data-hi="प्रश्नावली पूर्ण होने की स्थिति">M-CHAT Questionnaire Completion</span>
+            <strong id="mchat-progress-text">0 / 23 answered</strong>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="mchat-progress-bar" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('risk_screening') }}" id="mchat-form">
+        <!-- Section 1: Child & Family Background -->
+        <h3 style="font-size: 15px; font-weight: 800; color: var(--navy-900); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);"
+            data-en="1. Child & Family Background Details" data-hi="1. बच्चे और परिवार का विवरण">
+            1. Child &amp; Family Background Details
+        </h3>
+
+        <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+                <label for="child_name" data-en="Child / Participant Name" data-hi="बच्चे / प्रतिभागी का नाम">Child / Participant Name</label>
+                <input type="text" name="child_name" id="child_name" placeholder="Enter child's name..." value="{{ profile_data.name if profile_data else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="age_months" data-en="Child Age (in Months, e.g., 18 or 24)" data-hi="बच्चे की उम्र (महीनों में, जैसे 18 या 24)">Child Age (in Months, e.g., 18 or 24)</label>
+                <input type="number" name="age_months" id="age_months" min="6" max="216" step="1" placeholder="16–30 months recommended for M-CHAT" value="{{ profile_data.age_months if profile_data and profile_data.age_months else '24' }}" oninput="updateAgeGuidance()" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender" data-en="Gender" data-hi="लिंग (Gender)">Gender</label>
+                <select name="gender" id="gender" required>
+                    <option value="">Select gender...</option>
+                    <option value="Male" {% if profile_data and profile_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if profile_data and profile_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if profile_data and profile_data.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="family_asd" data-en="Family Member with Autism?" data-hi="क्या परिवार में किसी को ऑटिज़्म है?">Family Member with Autism?</label>
+                <select name="family_asd" id="family_asd" required>
+                    <option value="">Select Yes or No...</option>
+                    <option value="No" {% if profile_data and profile_data.family_asd == 'No' %}selected{% endif %}>No</option>
+                    <option value="Yes" {% if profile_data and profile_data.family_asd == 'Yes' %}selected{% endif %}>Yes</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="jaundice" data-en="Born with Jaundice?" data-hi="क्या जन्म के समय पीलिया (Jaundice) था?">Born with Jaundice?</label>
+                <select name="jaundice" id="jaundice" required>
+                    <option value="">Select Yes or No...</option>
+                    <option value="No" {% if profile_data and profile_data.jaundice == 'No' %}selected{% endif %}>No</option>
+                    <option value="Yes" {% if profile_data and profile_data.jaundice == 'Yes' %}selected{% endif %}>Yes</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="chickenpox" data-en="History of Chickenpox (Child / Maternal)?" data-hi="चिकनपॉक्स (छोटी माता) का इतिहास (बच्चा / माता)?">History of Chickenpox (Child / Maternal)?</label>
+                <select name="chickenpox" id="chickenpox" required>
+                    <option value="">Select Yes or No...</option>
+                    <option value="No" {% if profile_data and profile_data.chickenpox == 'No' %}selected{% endif %}>No</option>
+                    <option value="Yes" {% if profile_data and profile_data.chickenpox == 'Yes' %}selected{% endif %}>Yes</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dynamic Age Guidance Notice -->
+        <div id="age-guidance-box" class="alert-banner info" style="margin-bottom: 22px; font-size: 13px;">
+            <span>📅</span>
+            <div id="age-guidance-text">
+                <strong>Age Guidance (24 months):</strong> Child is within the standard M-CHAT validated age window (16–30 months).
+            </div>
+        </div>
+
+        <!-- Section 2: 23 M-CHAT Questions -->
+        <h3 style="font-size: 15px; font-weight: 800; color: var(--navy-900); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);"
+            data-en="2. 23-Question M-CHAT Behavioral Checklist" data-hi="2. 23-प्रश्नों की M-CHAT व्यवहार जाँच सूची">
+            2. 23-Question M-CHAT Behavioral Checklist
+        </h3>
+
+        {% for q in mchat_questions %}
+        <div class="q-card">
+            <div class="q-top">
+                <div class="q-text">
+                    <span style="color: var(--teal-700);">{{ q.id }}.</span>
+                    <span class="q-lang-text" data-en="{{ q.text }}" data-hi="{{ q.text_hi }}">{{ q.text }}</span>
+                    {% if q.critical %}
+                        <span class="badge badge-navy" style="font-size: 10px; margin-left: 6px;">Key Item</span>
+                    {% endif %}
+                </div>
+                <span class="q-cat q-lang-cat" data-en="{{ q.category }}" data-hi="{{ q.category_hi }}">{{ q.category }}</span>
+            </div>
+            <div class="radio-pills">
+                <label class="radio-pill">
+                    <input type="radio" name="Q{{ q.id }}" value="Yes" {% if mchat_answers and mchat_answers.get('Q' ~ q.id) == 'Yes' %}checked{% endif %} onchange="updateMchatProgress()" required>
+                    <span class="q-lang-yn" data-en="Yes" data-hi="हाँ (Yes)">Yes</span>
+                </label>
+                <label class="radio-pill">
+                    <input type="radio" name="Q{{ q.id }}" value="No" {% if mchat_answers and mchat_answers.get('Q' ~ q.id) == 'No' %}checked{% endif %} onchange="updateMchatProgress()" required>
+                    <span class="q-lang-yn" data-en="No" data-hi="नहीं (No)">No</span>
+                </label>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div style="margin-top: 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" style="padding: 13px 28px; font-size: 14.5px;">
+                <span>🩺</span> <span data-en="Predict Autism Risk (%) & Save" data-hi="ऑटिज़्म जोखिम (%) देखें और सेव करें">Predict Autism Risk (%) &amp; Save</span>
+            </button>
+            <span style="font-size: 12.5px; color: var(--ink-500);"
+                  data-en="Calculates risk percentage from M-CHAT screening flags & background factors and saves locally."
+                  data-hi="M-CHAT संकेतों और विवरण के आधार पर जोखिम प्रतिशत की गणना करता है और लोकल रूप से सेव करता है।">
+                Calculates risk percentage from M-CHAT screening flags &amp; background factors and saves locally.
+            </span>
+        </div>
+    </form>
+</div>
+
+<script>
+let currentLang = 'en';
+
+function setLanguage(lang) {
+    currentLang = lang;
+    document.getElementById('lang-btn-en').className = (lang === 'en') ? 'btn btn-primary' : 'btn btn-secondary';
+    document.getElementById('lang-btn-hi').className = (lang === 'hi') ? 'btn btn-primary' : 'btn btn-secondary';
+    document.querySelectorAll('[data-en][data-hi]').forEach(el => {
+        el.textContent = el.getAttribute('data-' + lang);
+    });
+    updateAgeGuidance();
+}
+
+function updateAgeGuidance() {
+    const val = parseInt(document.getElementById('age_months').value, 10);
+    const box = document.getElementById('age-guidance-box');
+    const txt = document.getElementById('age-guidance-text');
+    if (isNaN(val)) return;
+
+    if (val < 16) {
+        box.className = 'alert-banner warning';
+        txt.innerHTML = (currentLang === 'hi')
+            ? `<strong>आयु मार्गदर्शन (${val} महीने):</strong> मानक M-CHAT 16–30 महीनों के बच्चों के लिए मान्य है। 16 महीने से कम उम्र के लिए इसे केवल शुरुआती निगरानी के रूप में उपयोग करें और 16 महीने के बाद दोबारा जाँच करें।`
+            : `<strong>Age Guidance (${val} months):</strong> Standard M-CHAT is clinically validated for toddlers aged 16–30 months. Under 16 months, use this for early tracking and repeat after 16 months.`;
+    } else if (val <= 30) {
+        box.className = 'alert-banner info';
+        txt.innerHTML = (currentLang === 'hi')
+            ? `<strong>आयु मार्गदर्शन (${val} महीने):</strong> बच्चा मानक M-CHAT आयु सीमा (16–30 महीने) के भीतर है।`
+            : `<strong>Age Guidance (${val} months):</strong> Child is within the standard M-CHAT validated age window (16–30 months).`;
+    } else {
+        box.className = 'alert-banner warning';
+        txt.innerHTML = (currentLang === 'hi')
+            ? `<strong>आयु मार्गदर्शन (${val} महीने):</strong> मानक M-CHAT 16–30 महीनों के बच्चों के लिए बना है। 30 महीने से अधिक उम्र के बच्चों में कुछ शुरुआती प्रश्न कम सटीक हो सकते हैं—कृपया बाल रोग विशेषज्ञ से आयु-उपयुक्त मूल्यांकन भी करवाएँ।`
+            : `<strong>Age Guidance (${val} months):</strong> Standard M-CHAT is validated for 16–30 months. For children older than 30 months, please pair these observations with an age-appropriate clinical check by a pediatrician.`;
+    }
+}
+
+function updateMchatProgress() {
+    let answered = 0;
+    for (let i = 1; i <= 23; i++) {
+        if (document.querySelector('input[name="Q' + i + '"]:checked')) {
+            answered++;
+        }
+    }
+    document.getElementById('mchat-progress-text').textContent = answered + ' / 23 answered';
+    document.getElementById('mchat-progress-bar').style.width = ((answered / 23) * 100) + '%';
+}
+
+function fillMchatSample(mode) {
+    const reverseItems = new Set([11, 18, 20, 22]);
+    const highFlagItems = new Set([2, 7, 9, 10, 11, 14, 18, 22]);
+
+    document.getElementById('child_name').value = (mode === 'low') ? 'Sample Child A' : 'Sample Child B';
+    document.getElementById('age_months').value = '24';
+    document.getElementById('gender').value = (mode === 'low') ? 'Female' : 'Male';
+    document.getElementById('family_asd').value = (mode === 'low') ? 'No' : 'Yes';
+    document.getElementById('jaundice').value = 'No';
+    document.getElementById('chickenpox').value = 'No';
+
+    for (let i = 1; i <= 23; i++) {
+        let val;
+        if (mode === 'low') {
+            val = reverseItems.has(i) ? 'No' : 'Yes';
+        } else {
+            val = highFlagItems.has(i) ? (reverseItems.has(i) ? 'Yes' : 'No') : (reverseItems.has(i) ? 'No' : 'Yes');
+        }
+        const radio = document.querySelector('input[name="Q' + i + '"][value="' + val + '"]');
+        if (radio) radio.checked = true;
+    }
+    updateMchatProgress();
+    updateAgeGuidance();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateMchatProgress();
+    updateAgeGuidance();
+});
+</script>
+{% endblock %}

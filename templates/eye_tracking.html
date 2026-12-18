@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner disclaimer">
+    <span>⚠️</span>
+    <div>
+        <strong>AutismBD Eye-Tracking Research Notice:</strong> Inspects webcam eye-tracking & head-pose recordings from 72 children (36 ASD, 36 TD). Real gaze trajectories, Eye Aspect Ratio (EAR), blink percentages, and Random Forest / Logistic Regression model outputs are shown below.
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Select AutismBD Participant Recording (72 Children)</h2>
+            <div class="card-subtitle">Webcam gaze coordinates, pupil positions, head yaw/pitch/roll, and blink markers</div>
+        </div>
+        <span class="badge badge-teal">72 Sessions</span>
+    </div>
+
+    <form method="get" action="{{ url_for('eye_tracking') }}" style="display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px;">
+            <label for="participant_id">Participant ID:</label>
+            <select name="participant_id" id="participant_id" onchange="this.form.submit()">
+                {% for p in participants %}
+                <option value="{{ p.participant_id }}" {% if p.participant_id == selected_id %}selected{% endif %}>
+                    {{ p.participant_id }} — Group: {{ p.group }} (Age: {{ p.age_years }} yrs, Sex: {{ p.sex }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Load Eye-Tracking Session</button>
+    </form>
+</div>
+
+{% if meta %}
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-title">Participant & Group</div>
+        <div class="metric-value" style="font-size: 22px;">
+            {{ meta.participant_id }}
+            <span class="badge {{ 'badge-asd' if meta.group == 'ASD' else 'badge-td' }}" style="font-size: 13px;">{{ meta.group }}</span>
+        </div>
+        <div class="metric-desc">Age: {{ meta.age_years }} yrs · Sex: {{ meta.sex }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Recording Duration</div>
+        <div class="metric-value" style="font-size: 24px;">{{ meta.duration_s|round(1) }} s</div>
+        <div class="metric-desc">{{ meta.n_rows }} frames @ {{ meta.frame_rate_hz|round(1) }} Hz</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Both-Eye Blink Rate</div>
+        <div class="metric-value" style="font-size: 24px;">{{ feat.both_blink_percentage|round(1) }}%</div>
+        <div class="metric-desc">{{ feat.both_blink_count|int }} bilateral blinks</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">No-Face Missing Frames</div>
+        <div class="metric-value" style="font-size: 24px;">{{ feat.no_face_percentage|round(1) }}%</div>
+        <div class="metric-desc">{{ feat.no_face_count|int }} frames without face lock</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Webcam Gaze Distribution & Head Pose Time-Series</h2>
+            <div class="card-subtitle">Rendered live from <code>{{ meta.file }}</code></div>
+        </div>
+        <span class="badge badge-navy">{{ meta.resolution_px }} px</span>
+    </div>
+    <div style="text-align: center;">
+        {% if plot_b64 %}
+            <img src="data:image/png;base64,{{ plot_b64 }}" alt="Eye Tracking Plot" style="max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border);">
+        {% else %}
+            <p style="color: var(--ink-500);">Could not render eye-tracking plot for {{ meta.participant_id }}.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid-split">
+    <div class="card">
+        <div class="card-header">
+            <h2>Extracted Eye & Head Kinematics</h2>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Mean</th>
+                        <th>Std Dev</th>
+                        <th>Range (Min to Max)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Left Eye X (px)</strong></td>
+                        <td>{{ feat.left_eye_x_mean|round(1) }}</td>
+                        <td>{{ feat.left_eye_x_std|round(1) }}</td>
+                        <td>{{ feat.left_eye_x_min|round(1) }} – {{ feat.left_eye_x_max|round(1) }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Right Eye X (px)</strong></td>
+                        <td>{{ feat.right_eye_x_mean|round(1) }}</td>
+                        <td>{{ feat.right_eye_x_std|round(1) }}</td>
+                        <td>{{ feat.right_eye_x_min|round(1) }} – {{ feat.right_eye_x_max|round(1) }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Left EAR (Eye Aspect Ratio)</strong></td>
+                        <td>{{ feat.ear_left_mean|round(3) }}</td>
+                        <td>{{ feat.ear_left_std|round(3) }}</td>
+                        <td>{{ feat.ear_left_min|round(3) }} – {{ feat.ear_left_max|round(3) }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Head Yaw (°)</strong></td>
+                        <td>{{ feat.head_yaw_mean|round(2) }}</td>
+                        <td>{{ feat.head_yaw_std|round(2) }}</td>
+                        <td>{{ feat.head_yaw_min|round(1) }} – {{ feat.head_yaw_max|round(1) }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Head Pitch (°)</strong></td>
+                        <td>{{ feat.head_pitch_mean|round(2) }}</td>
+                        <td>{{ feat.head_pitch_std|round(2) }}</td>
+                        <td>{{ feat.head_pitch_min|round(1) }} – {{ feat.head_pitch_max|round(1) }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Head Roll (°)</strong></td>
+                        <td>{{ feat.head_roll_mean|round(2) }}</td>
+                        <td>{{ feat.head_roll_std|round(2) }}</td>
+                        <td>{{ feat.head_roll_min|round(1) }} – {{ feat.head_roll_max|round(1) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Eye-Tracking Model Inference</h2>
+            <span class="badge badge-teal">61 Features</span>
+        </div>
+        {% for p in predictions %}
+        <div style="padding: 14px; margin-bottom: 12px; background: var(--slate-50); border-radius: 12px; border: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong>{{ p.model_name }}</strong>
+                <span class="badge {{ 'badge-asd' if p.pred == 1 else 'badge-td' }}">{{ p.pred_label }}</span>
+            </div>
+            <div style="font-size: 13px; margin: 8px 0 4px;">
+                ASD Probability: <strong>{{ (p.prob * 100)|round(1) }}%</strong>
+                {% if p.match %}<span style="color: #16a34a; font-weight: 700; margin-left: 8px;">✓ Matches Label</span>{% else %}<span style="color: #dc2626; font-weight: 700; margin-left: 8px;">✗ Mismatch</span>{% endif %}
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ (p.prob * 100)|round(1) }}%; background: {{ '#ef4444' if p.pred == 1 else '#10b981' }};"></div>
+            </div>
+        </div>
+        {% endfor %}
+        <p style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">
+            Repeated 5x10 CV Random Forest achieved <strong>0.916 ROC-AUC</strong> and <strong>0.799 Accuracy</strong> across all 72 children.
+        </p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

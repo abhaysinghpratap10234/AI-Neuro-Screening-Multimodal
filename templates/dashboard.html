@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner disclaimer">
+    <span>⚠️</span>
+    <div>
+        <strong>Academic Research Disclaimer:</strong> This application integrates four research datasets—EEG brain signals, webcam eye-tracking, paired M-CHAT+EEG, and child behavioral screening records—strictly for final-year engineering research and demonstration. It does <strong>not</strong> provide a medical diagnosis.
+    </div>
+</div>
+
+<!-- 4 Dataset KPI Cards -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-title">SFARI Resting EEG</div>
+        <div class="metric-value">{{ stats.sfari_total }}</div>
+        <div class="metric-desc">{{ stats.sfari_td }} TD / {{ stats.sfari_asd }} ASD (64-ch BDF)</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">AutismBD Eye-Tracking</div>
+        <div class="metric-value">{{ stats.eye_total }}</div>
+        <div class="metric-desc">{{ stats.eye_td }} TD / {{ stats.eye_asd }} ASD (Webcam Gaze)</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Mendeley EEG + M-CHAT</div>
+        <div class="metric-value">{{ stats.mendeley_total }}</div>
+        <div class="metric-desc">{{ stats.mendeley_ctrl }} Control / {{ stats.mendeley_asd }} ASD (Paired)</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Child Behavioral ARFF</div>
+        <div class="metric-value">{{ stats.arff_total }}</div>
+        <div class="metric-desc">{{ stats.arff_td }} NO / {{ stats.arff_asd }} YES (+ {{ stats.survey_total }} survey rows)</div>
+    </div>
+</div>
+
+<!-- Featured Action Card for User Question-Based Risk Screening -->
+<div class="card" style="background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%); border: 1px solid #99f6e4;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <div>
+            <span class="badge badge-teal" style="margin-bottom: 6px;">Interactive Screening Module</span>
+            <h2 style="font-size: 20px; color: var(--navy-900); margin-bottom: 4px;">Check Autism Risk Level Using Interactive Questions</h2>
+            <p style="font-size: 13.5px; color: var(--ink-700); max-width: 720px;">
+                Enter child &amp; family details (Name, Age, Gender, Family History, Jaundice, Chickenpox) and complete the <strong>23-Question M-CHAT Screening Checklist</strong> (English / Hindi), or test the <strong>EEG</strong> and <strong>Live Webcam Eye-Tracking</strong> predictors.
+            </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ url_for('risk_screening') }}" class="btn btn-primary" style="padding: 12px 18px; font-size: 13.5px;">
+                <span>🩺</span> M-CHAT Quiz (23-Q) →
+            </a>
+            <a href="{{ url_for('eeg_quiz') }}" class="btn btn-secondary" style="padding: 12px 18px; font-size: 13.5px;">
+                <span>🧩</span> EEG Data Predictor →
+            </a>
+            <a href="{{ url_for('eye_quiz') }}" class="btn btn-secondary" style="padding: 12px 18px; font-size: 13.5px;">
+                <span>📷</span> Eye Predictor (Webcam) →
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="grid-split">
+    <!-- Left Column: Cohort Breakdown -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Dataset Cohort Distributions</h2>
+                <div class="card-subtitle">Verified participant labels across all four modalities</div>
+            </div>
+            <span class="badge badge-navy">Ground Truth Counts</span>
+        </div>
+
+        <div class="progress-bar-wrapper">
+            <div class="progress-header">
+                <span><strong>1. SFARI EEG (OpenNeuro ds006780):</strong> {{ stats.sfari_td }} TD vs {{ stats.sfari_asd }} ASD</span>
+                <strong>{{ (stats.sfari_asd / stats.sfari_total * 100)|round(1) }}% ASD</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ (stats.sfari_asd / stats.sfari_total * 100) }}%; background: #0d9488;"></div>
+            </div>
+        </div>
+
+        <div class="progress-bar-wrapper">
+            <div class="progress-header">
+                <span><strong>2. AutismBD Eye-Tracking:</strong> {{ stats.eye_td }} TD vs {{ stats.eye_asd }} ASD</span>
+                <strong>{{ (stats.eye_asd / stats.eye_total * 100)|round(1) }}% ASD</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ (stats.eye_asd / stats.eye_total * 100) }}%; background: #0284c7;"></div>
+            </div>
+        </div>
+
+        <div class="progress-bar-wrapper">
+            <div class="progress-header">
+                <span><strong>3. Mendeley Paired EEG + M-CHAT:</strong> {{ stats.mendeley_ctrl }} Control vs {{ stats.mendeley_asd }} ASD</span>
+                <strong>{{ (stats.mendeley_asd / stats.mendeley_total * 100)|round(1) }}% ASD</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ (stats.mendeley_asd / stats.mendeley_total * 100) }}%; background: #6366f1;"></div>
+            </div>
+        </div>
+
+        <div class="progress-bar-wrapper">
+            <div class="progress-header">
+                <span><strong>4. Child Behavioral ARFF:</strong> {{ stats.arff_td }} NO vs {{ stats.arff_asd }} YES</span>
+                <strong>{{ (stats.arff_asd / stats.arff_total * 100)|round(1) }}% ASD</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ (stats.arff_asd / stats.arff_total * 100) }}%; background: #f59e0b;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Best Model Summary -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Cross-Validated Highlights</h2>
+                <div class="card-subtitle">Honest benchmark results across modalities</div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="padding: 12px; background: var(--slate-50); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">Behavioral Screening (ARFF, n=292)</div>
+                <div style="font-size: 15px; font-weight: 800; color: var(--navy-900);">Logistic Regression · 0.996 F1</div>
+                <div style="font-size: 12px; color: var(--ink-500);">ROC-AUC: 1.000 (5-fold CV)</div>
+            </div>
+
+            <div style="padding: 12px; background: var(--slate-50); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">AutismBD Eye-Tracking (n=72)</div>
+                <div style="font-size: 15px; font-weight: 800; color: var(--navy-900);">Random Forest · 0.916 ROC-AUC</div>
+                <div style="font-size: 12px; color: var(--ink-500);">Repeated 5x10 CV: 0.799 Acc, 0.780 F1</div>
+            </div>
+
+            <div style="padding: 12px; background: var(--slate-50); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">Mendeley Combined EEG+MCHAT (n=28)</div>
+                <div style="font-size: 15px; font-weight: 800; color: var(--navy-900);">Random Forest · 0.822 ROC-AUC</div>
+                <div style="font-size: 12px; color: var(--ink-500);">5-fold CV: 0.653 Acc, 0.650 F1</div>
+            </div>
+
+            <div style="padding: 12px; background: var(--slate-50); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">SFARI Resting EEG (n=103)</div>
+                <div style="font-size: 15px; font-weight: 800; color: var(--navy-900);">LR / RF · 0.617 / 0.568 Acc</div>
+                <div style="font-size: 12px; color: var(--ink-500);">Repeated 5x10 CV: 0.669 / 0.692 F1</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+            <a href="{{ url_for('model_performance') }}" class="btn btn-secondary" style="width: 100%;">
+                Compare All Models & Confusion Matrices →
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

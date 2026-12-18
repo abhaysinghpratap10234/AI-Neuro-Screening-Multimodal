@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Project Overview & Multimodal Architecture</h2>
+            <div class="card-subtitle">AI-Driven Neurological Disorder Screening Using EEG Signals, Eye-Tracking, and Behavioral Questionnaires</div>
+        </div>
+        <span class="badge badge-teal">Final-Year Engineering Capstone</span>
+    </div>
+    <p style="font-size: 14px; color: var(--ink-700); line-height: 1.7;">
+        This research application brings together <strong>four independent datasets</strong> to investigate non-invasive screening signals for Autism Spectrum Disorder (ASD): high-density resting-state brain signals (SFARI EEG), webcam eye-tracking & head-pose kinematics (AutismBD), paired EEG + 23-item M-CHAT records (Mendeley), and standardized child behavioral screening records (UCI ARFF). Each modality uses its own dedicated preprocessing and machine-learning pipeline to avoid invalid cross-cohort merging or data leakage.
+    </p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Integrated Datasets</h3></div>
+        <ul style="font-size: 13px; color: var(--ink-700); line-height: 1.8; margin-left: 18px;">
+            <li><strong>1. SFARI EEG (OpenNeuro ds006780):</strong> 103 resting-state BDF recordings (40 TD, 63 ASD). 49 extracted features including time-domain stats, Hjorth activity/mobility/complexity, and Welch PSD band powers (Delta, Theta, Alpha, Beta, Gamma).</li>
+            <li><strong>2. AutismBD Eye-Tracking:</strong> 72 webcam recordings (36 TD, 36 ASD). 61 extracted features covering eye/pupil coordinates, Eye Aspect Ratio (EAR), head yaw/pitch/roll, blink rates, and missing-face percentages.</li>
+            <li><strong>3. Mendeley Paired EEG + M-CHAT:</strong> 28 subjects (15 ASD, 13 Control) with 8-channel EEG statistical features (CV, Entropy, Kurtosis, Skewness = 32) paired with 23 M-CHAT answers (55 total features).</li>
+            <li><strong>4. Child Behavioral ARFF + Survey:</strong> 292 labelled child screening records (141 ASD YES, 151 NO) plus the 23-question M-CHAT risk quiz & analytics module.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>Presentation & Viva Guide Notes</h3></div>
+        <div style="background: var(--slate-50); padding: 15px; border-radius: 10px; font-size: 13px; color: var(--navy-900); line-height: 1.7;">
+            <strong>Key points to highlight to your project guide:</strong>
+            <br>1. <strong>Real Multimodal Data:</strong> Every waveform, gaze scatter plot, and model score is computed from actual participant recordings—no synthetic placeholders.
+            <br>2. <strong>Honest Cross-Validation:</strong> Repeated 5×10 CV and Stratified 5-fold CV show realistic findings: Eye-Tracking (0.916 ROC-AUC) and Behavioral Screening (0.996 F1) separate groups strongly, while resting EEG (0.617 Acc / 0.669 F1) shows modest predictive signal.
+            <br>3. <strong>Practical Risk Quiz:</strong> The Autism Risk Quiz uses the verified 23-item M-CHAT checklist + AQ-10 ML model to give users an understandable Low / Moderate / Elevated screening risk level while clearly displaying a non-diagnostic disclaimer.
+        </div>
+    </div>
+</div>
+{% endblock %}

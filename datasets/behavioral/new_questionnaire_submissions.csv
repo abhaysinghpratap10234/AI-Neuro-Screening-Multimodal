@@ -1,0 +1,14 @@
+Submitted at,Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12,Q13,Q14,Q15,Q16,Q17,Q18,Q19,Q20,Q21,Q22,Q23,Risk_Level,Total_Flags,Name,Gender,Family_ASD,Jaundice,Risk_Percentage
+2026-10-26T21:14:02,Yes,No,Yes,No,No,No,Yes,Yes,Yes,No,Yes,Yes,Yes,No,No,Yes,Yes,Yes,Yes,No,No,Yes,No,,,,,,,
+2026-11-02 21:08:16,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,,,,,,,
+2026-12-03 13:56:20,Yes,Yes,No,Yes,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,Yes,No,Yes,No,No,Yes,No,No,No,Elevated Risk (High Screening Flag),11.0,,,,,
+2026-12-03 13:58:53,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,No,Yes,Elevated Risk (High Screening Flag),9.0,,,,,
+2026-12-03 14:12:33,Yes,No,Yes,Yes,No,No,No,Yes,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,Yes,No,No,Yes,Yes,Elevated Risk (High Screening Flag),8.0,abhay,Male,No,No,67.1
+2026-12-03 14:51:49,Yes,Yes,Yes,No,No,No,No,Yes,No,Yes,No,Yes,No,Yes,Yes,Yes,No,No,Yes,No,Yes,Yes,No,Elevated Risk (High Screening Flag),9.0,abhay,Male,No,No,68.3
+2026-12-03 15:03:34,Yes,Yes,Yes,No,No,Yes,No,Yes,No,No,Yes,Yes,Yes,Yes,Yes,No,No,Yes,Yes,Yes,No,No,Yes,Elevated Risk (High Screening Flag),11.0,sneha,Female,No,No,69.0
+2026-12-03 21:45:02,Yes,Yes,Yes,No,No,No,No,Yes,Yes,No,No,Yes,Yes,Yes,No,Yes,No,Yes,Yes,Yes,No,No,Yes,Elevated Risk (High Screening Flag),10.0,abhay,Male,No,No,67.9
+2026-12-03 22:01:13,Yes,Yes,Yes,No,No,Yes,Yes,No,Yes,Yes,No,No,Yes,No,No,Yes,Yes,No,No,Yes,Yes,Yes,No,Elevated Risk (High Screening Flag),10.0,abhay,Male,No,No,67.9
+2026-12-03 22:02:16,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Elevated Risk (High Screening Flag),19.0,abhay,Male,No,No,85.2
+2026-12-03 22:02:51,Yes,Yes,Yes,Yes,No,No,No,Yes,Yes,Yes,Yes,No,Yes,Yes,No,Yes,Yes,No,No,No,Yes,Yes,Yes,Elevated Risk (High Screening Flag),8.0,abhay,Male,No,No,65.5
+2026-12-04 14:34:22,Yes,Yes,Yes,No,No,Yes,Yes,Yes,No,Yes,Yes,No,No,Yes,Yes,Yes,No,No,Yes,Yes,Yes,No,Yes,Elevated Risk (High Screening Flag),8.0,abhay,Male,No,No,65.5
+2026-12-05 11:17:45,Yes,Yes,No,No,Yes,Yes,Yes,No,No,Yes,Yes,Yes,No,Yes,Yes,Yes,Yes,No,No,No,No,Yes,Yes,Elevated Risk (High Screening Flag),9.0,sneha,Female,No,No,66.7

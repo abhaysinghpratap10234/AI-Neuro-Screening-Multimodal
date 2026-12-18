@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner disclaimer">
+    <span>⚖️</span>
+    <div>
+        <strong>Scientific Honesty & Leakage-Free Evaluation:</strong> Every score below comes directly from your cross-validation and held-out test scripts (<code>data_analysis/*.csv</code> and <code>reports/unified_cv_benchmarks.json</code>). Preprocessing (median imputation, standard scaling, one-hot encoding) ran strictly inside scikit-learn <code>Pipeline</code> folds.
+    </div>
+</div>
+
+<!-- 1. AUTISMBD EYE TRACKING -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>1. AutismBD Webcam Eye-Tracking Models (72 Participants: 36 ASD, 36 TD)</h2>
+            <div class="card-subtitle">61 numerical eye, pupil, blink, and head-pose features · Repeated 5×10 Stratified CV</div>
+        </div>
+        <span class="badge badge-teal">Top AUC: 0.916 (Random Forest)</span>
+    </div>
+
+    <div class="table-responsive" style="margin-bottom: 16px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Model</th>
+                    <th>Accuracy (± std)</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Score</th>
+                    <th>ROC-AUC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in eye_repeated %}
+                <tr>
+                    <td><strong>{{ r.Model }}</strong></td>
+                    <td><strong>{{ r.accuracy|round(3) }}</strong> ± {{ r.accuracy_std|round(3) }}</td>
+                    <td>{{ r.precision|round(3) }} ± {{ r.precision_std|round(3) }}</td>
+                    <td>{{ r.recall|round(3) }} ± {{ r.recall_std|round(3) }}</td>
+                    <td><strong>{{ r.f1|round(3) }}</strong> ± {{ r.f1_std|round(3) }}</td>
+                    <td><strong>{{ r.roc_auc|round(3) }}</strong> ± {{ r.roc_auc_std|round(3) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid-2">
+        {% for row in benchmarks.autismbd_5fold_cv %}
+        <div style="background: var(--slate-50); padding: 14px; border-radius: 10px; border: 1px solid var(--border);">
+            <h4 style="font-size: 13.5px; margin-bottom: 8px;">5-Fold CV Confusion Matrix — {{ row.Model }}</h4>
+            <p style="font-size: 12.5px; color: var(--ink-700);">
+                True Negative (TD→TD): <strong>{{ row.TN }}</strong> · False Positive (TD→ASD): <strong>{{ row.FP }}</strong><br>
+                False Negative (ASD→TD): <strong>{{ row.FN }}</strong> · True Positive (ASD→ASD): <strong>{{ row.TP }}</strong>
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- 2. SFARI EEG -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>2. SFARI Resting-State EEG Models (103 Participants: 63 ASD, 40 TD)</h2>
+            <div class="card-subtitle">49 statistical, Hjorth, and spectral power features · Repeated 5×10 CV & Held-Out Test Split</div>
+        </div>
+        <span class="badge badge-navy">OpenNeuro ds006780</span>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <h4 style="font-size: 13.5px; margin-bottom: 8px; color: var(--navy-900);">Repeated 5×10 Stratified CV (<code>sfari_repeated_cv_results.csv</code>)</h4>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Model</th><th>Acc</th><th>Prec</th><th>Rec</th><th>F1</th><th>AUC</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in sfari_repeated %}
+                        <tr>
+                            <td><strong>{{ r.Model }}</strong></td>
+                            <td>{{ r.accuracy|round(3) }}</td>
+                            <td>{{ r.precision|round(3) }}</td>
+                            <td>{{ r.recall|round(3) }}</td>
+                            <td><strong>{{ r.f1|round(3) }}</strong></td>
+                            <td>{{ r.roc_auc|round(3) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <h4 style="font-size: 13.5px; margin-bottom: 8px; color: var(--navy-900);">20% Held-Out Test Split (<code>sfari_model_comparison.csv</code>)</h4>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Model</th><th>Acc</th><th>Prec</th><th>Rec</th><th>F1</th><th>AUC</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in sfari_holdout %}
+                        <tr>
+                            <td><strong>{{ r.Model }}</strong></td>
+                            <td>{{ r.Accuracy|round(3) }}</td>
+                            <td>{{ r.Precision|round(3) }}</td>
+                            <td>{{ r.Recall|round(3) }}</td>
+                            <td><strong>{{ r.F1|round(3) }}</strong></td>
+                            <td>{{ r.ROC_AUC|round(3) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. MENDELEY PAIRED EEG + MCHAT -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>3. Mendeley Paired EEG + M-CHAT Models (28 Participants: 15 ASD, 13 Control)</h2>
+            <div class="card-subtitle">Compares Combined Multimodal (55 features) vs EEG-Only (32) vs M-CHAT-Only (23)</div>
+        </div>
+        <span class="badge badge-teal">Multimodal Ablation</span>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <h4 style="font-size: 13.5px; margin-bottom: 8px;">Saved Combined Model Results (<code>mendeley_model_comparison.csv</code>)</h4>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Model (55 Features)</th><th>Acc</th><th>Prec</th><th>Rec</th><th>F1</th><th>AUC</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in mendeley_saved %}
+                        <tr>
+                            <td><strong>{{ r.Model }}</strong></td>
+                            <td>{{ r.accuracy|round(3) }}</td>
+                            <td>{{ r.precision|round(3) }}</td>
+                            <td>{{ r.recall|round(3) }}</td>
+                            <td><strong>{{ r.f1|round(3) }}</strong></td>
+                            <td><strong>{{ r.roc_auc|round(3) }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <h4 style="font-size: 13.5px; margin-bottom: 8px;">5-Fold CV Modality Ablation (n=28)</h4>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Modality & Model</th><th>Acc</th><th>F1</th><th>AUC</th><th>TN/FP/FN/TP</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in benchmarks.mendeley_5fold_cv %}
+                        <tr>
+                            <td><strong>{{ r.Model }}</strong></td>
+                            <td>{{ r.Accuracy|round(3) }}</td>
+                            <td>{{ r.F1|round(3) }}</td>
+                            <td>{{ r.ROC_AUC|round(3) }}</td>
+                            <td style="font-size: 11.5px;">{{ r.TN }}/{{ r.FP }}/{{ r.FN }}/{{ r.TP }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. BEHAVIORAL ARFF -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>4. Child Behavioral Screening ARFF Models (292 Records: 141 ASD, 151 TD)</h2>
+            <div class="card-subtitle">AQ-10 Behavioral Items + Demographic Features · Stratified 5-Fold CV</div>
+        </div>
+        <span class="badge badge-teal">Top F1: 0.996 (Logistic Regression)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Model</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Score</th>
+                    <th>ROC-AUC</th>
+                    <th>Confusion Matrix (TN / FP / FN / TP)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in benchmarks.behavioral_arff_5fold_cv %}
+                <tr>
+                    <td><strong>{{ r.Model }}</strong></td>
+                    <td><strong>{{ r.Accuracy|round(3) }}</strong></td>
+                    <td>{{ r.Precision|round(3) }}</td>
+                    <td>{{ r.Recall|round(3) }}</td>
+                    <td><strong>{{ r.F1|round(3) }}</strong></td>
+                    <td><strong>{{ r.ROC_AUC|round(3) }}</strong></td>
+                    <td>{{ r.TN }} / {{ r.FP }} / {{ r.FN }} / {{ r.TP }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

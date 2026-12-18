@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner info">
+    <span>🗂️</span>
+    <div>
+        <strong>Unified Dataset Explorer:</strong> Search and filter records across all four project datasets—SFARI EEG (103), AutismBD Eye-Tracking (72), Mendeley EEG + M-CHAT (28), and Child Behavioral ARFF (292).
+    </div>
+</div>
+
+<div class="tab-bar">
+    <button type="button" id="btn-sfari" class="btn btn-primary" onclick="switchExpTab('sfari')">🧠 SFARI EEG (103)</button>
+    <button type="button" id="btn-eye" class="btn btn-secondary" onclick="switchExpTab('eye')">👁️ AutismBD Eye-Tracking (72)</button>
+    <button type="button" id="btn-mendeley" class="btn btn-secondary" onclick="switchExpTab('mendeley')">🔗 Mendeley Paired (28)</button>
+    <button type="button" id="btn-arff" class="btn btn-secondary" onclick="switchExpTab('arff')">📝 Behavioral ARFF (292)</button>
+</div>
+
+<!-- TAB 1: SFARI EEG -->
+<div id="tab-sfari" class="card">
+    <div class="card-header">
+        <div>
+            <h2>SFARI Resting-State EEG Inventory (103 Recordings)</h2>
+            <div class="card-subtitle">OpenNeuro ds006780 · 40 TD + 63 ASD</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <input type="text" id="sfari-search" placeholder="Search participant ID..." style="width: 210px;" onkeyup="filterTable('sfari-table', 'sfari-search', 'sfari-filter')">
+            <select id="sfari-filter" style="width: 140px;" onchange="filterTable('sfari-table', 'sfari-search', 'sfari-filter')">
+                <option value="ALL">All Groups</option>
+                <option value="TD">TD Only</option>
+                <option value="ASD">ASD Only</option>
+            </select>
+        </div>
+    </div>
+    <div class="table-responsive" style="max-height: 520px;">
+        <table id="sfari-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Participant ID</th>
+                    <th>Group</th>
+                    <th>Channels</th>
+                    <th>Sampling</th>
+                    <th>Duration (s)</th>
+                    <th>Run</th>
+                    <th>File Path</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in sfari_rows %}
+                <tr data-group="{{ r.Group }}">
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ r['Participant ID'] }}</strong></td>
+                    <td><span class="badge {{ 'badge-asd' if r.Group == 'ASD' else 'badge-td' }}">{{ r.Group }}</span></td>
+                    <td>{{ r.n_eeg_channels|default(72)|int }}</td>
+                    <td>{{ r.sampling_frequency|default(512)|int }} Hz</td>
+                    <td>{{ r.duration_seconds|default(63.0)|round(1) }}</td>
+                    <td>Run-0{{ r.Run }}</td>
+                    <td style="font-family: monospace; font-size: 11.5px;">{{ r['Relative File Path'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TAB 2: AUTISMBD EYE TRACKING -->
+<div id="tab-eye" class="card" style="display: none;">
+    <div class="card-header">
+        <div>
+            <h2>AutismBD Webcam Eye-Tracking Cohort (72 Participants)</h2>
+            <div class="card-subtitle">36 TD + 36 ASD · Age, Sex, Frame Rate, Missing Eye %, and Raw File</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <input type="text" id="eye-search" placeholder="Search participant ID..." style="width: 210px;" onkeyup="filterTable('eye-table', 'eye-search', 'eye-filter')">
+            <select id="eye-filter" style="width: 140px;" onchange="filterTable('eye-table', 'eye-search', 'eye-filter')">
+                <option value="ALL">All Groups</option>
+                <option value="TD">TD Only</option>
+                <option value="ASD">ASD Only</option>
+            </select>
+        </div>
+    </div>
+    <div class="table-responsive" style="max-height: 520px;">
+        <table id="eye-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Participant ID</th>
+                    <th>Group</th>
+                    <th>Age (yrs)</th>
+                    <th>Sex</th>
+                    <th>Duration (s)</th>
+                    <th>FPS</th>
+                    <th>No-Face %</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in eye_rows %}
+                <tr data-group="{{ r.group }}">
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ r.participant_id }}</strong></td>
+                    <td><span class="badge {{ 'badge-asd' if r.group == 'ASD' else 'badge-td' }}">{{ r.group }}</span></td>
+                    <td>{{ r.age_years }}</td>
+                    <td>{{ r.sex }}</td>
+                    <td>{{ r.duration_s|round(1) }}</td>
+                    <td>{{ r.frame_rate_hz|round(1) }}</td>
+                    <td>{{ r.no_face_pct|round(1) }}%</td>
+                    <td style="font-family: monospace; font-size: 11.5px;">{{ r.file }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TAB 3: MENDELEY PAIRED -->
+<div id="tab-mendeley" class="card" style="display: none;">
+    <div class="card-header">
+        <div>
+            <h2>Mendeley Paired EEG + M-CHAT Dataset (28 Subjects)</h2>
+            <div class="card-subtitle">15 ASD + 13 Control · 32 EEG Statistical Features + 23 M-CHAT Responses</div>
+        </div>
+    </div>
+    <div class="table-responsive" style="max-height: 520px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Participant ID</th>
+                    <th>Class</th>
+                    <th>EEG File</th>
+                    <th>CV Ch-1</th>
+                    <th>Entropy Ch-1</th>
+                    <th>Kurtosis Ch-1</th>
+                    <th>Skewness Ch-1</th>
+                    <th>M-CHAT Yes Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in mendeley_rows %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ r.participant_id }}</strong></td>
+                    <td><span class="badge {{ 'badge-asd' if r.Class == 1 else 'badge-td' }}">{{ 'ASD' if r.Class == 1 else 'CTRL' }}</span></td>
+                    <td><code>{{ r.Participants }}</code></td>
+                    <td>{{ r.cv_1|round(3) }}</td>
+                    <td>{{ r.entropy_1|round(3) }}</td>
+                    <td>{{ r.kurtosis_1|round(3) }}</td>
+                    <td>{{ r.skewness_1|round(3) }}</td>
+                    <td>{{ r.mchat_yes_sum }} / 23</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TAB 4: BEHAVIORAL ARFF -->
+<div id="tab-arff" class="card" style="display: none;">
+    <div class="card-header">
+        <div>
+            <h2>Child Behavioral Screening ARFF Preview (First 60 of 292 Records)</h2>
+            <div class="card-subtitle">141 ASD YES + 151 ASD NO</div>
+        </div>
+    </div>
+    <div class="table-responsive" style="max-height: 520px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Row</th>
+                    <th>A1–A5</th>
+                    <th>A6–A10</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Ethnicity</th>
+                    <th>Jaundice</th>
+                    <th>Family ASD</th>
+                    <th>Country</th>
+                    <th>Class/ASD</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in arff_rows %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ r.A1_Score }},{{ r.A2_Score }},{{ r.A3_Score }},{{ r.A4_Score }},{{ r.A5_Score }}</td>
+                    <td>{{ r.A6_Score }},{{ r.A7_Score }},{{ r.A8_Score }},{{ r.A9_Score }},{{ r.A10_Score }}</td>
+                    <td>{{ r.age }}</td>
+                    <td>{{ r.gender }}</td>
+                    <td>{{ r.ethnicity }}</td>
+                    <td>{{ r.jundice }}</td>
+                    <td>{{ r.austim }}</td>
+                    <td>{{ r.contry_of_res }}</td>
+                    <td><span class="badge {{ 'badge-asd' if r['Class/ASD'] == 'YES' else 'badge-td' }}">{{ r['Class/ASD'] }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function switchExpTab(tab) {
+    ['sfari', 'eye', 'mendeley', 'arff'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = (t === tab) ? 'block' : 'none';
+        document.getElementById('btn-' + t).className = (t === tab) ? 'btn btn-primary' : 'btn btn-secondary';
+    });
+}
+
+function filterTable(tableId, searchId, selectId) {
+    const q = document.getElementById(searchId).value.toLowerCase();
+    const grp = document.getElementById(selectId).value;
+    document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        const rowGrp = tr.getAttribute('data-group');
+        tr.style.display = (text.includes(q) && (grp === 'ALL' || rowGrp === grp)) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

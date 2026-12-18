@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner info">
+    <span>📊</span>
+    <div>
+        <strong>M-CHAT & Questionnaire Analytics:</strong> Summarizes all 23-item behavioral survey responses across the labelled Mendeley cohort (15 ASD + 13 Control), baseline Excel responses ({{ original_count }} rows), and new user submissions ({{ new_count }} rows) from the Autism Risk Quiz.
+    </div>
+</div>
+
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-title">Mendeley Labelled M-CHAT</div>
+        <div class="metric-value">{{ mendeley_count }}</div>
+        <div class="metric-desc">15 ASD + 13 Control subjects</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Baseline Excel Responses</div>
+        <div class="metric-value">{{ original_count }}</div>
+        <div class="metric-desc">From <code>questionnaire_responses.xlsx</code></div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Quiz Submissions (Local)</div>
+        <div class="metric-value">{{ new_count }}</div>
+        <div class="metric-desc">Saved in <code>new_questionnaire_submissions.csv</code></div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-title">Combined Responses</div>
+        <div class="metric-value">{{ mendeley_count + original_count + new_count }}</div>
+        <div class="metric-desc">Across 23 M-CHAT questions</div>
+    </div>
+</div>
+
+<!-- Labelled Cohort Comparison (Mendeley ASD vs Control) + Overall Distribution -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>23-Question M-CHAT Response Comparison (ASD vs Control & Combined)</h2>
+            <div class="card-subtitle">Compares "Yes" rates between labelled ASD (n=15) and Control (n=13) groups alongside all survey responses</div>
+        </div>
+        <span class="badge badge-teal">23 Standardized Items</span>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Q#</th>
+                    <th>Question Text</th>
+                    <th>Mendeley ASD (Yes/15)</th>
+                    <th>Mendeley CTRL (Yes/13)</th>
+                    <th>All Survey Yes</th>
+                    <th>All Survey No</th>
+                    <th style="width: 190px;">Overall % Yes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in question_stats %}
+                <tr>
+                    <td><strong>Q{{ row.num }}</strong></td>
+                    <td>{{ row.question }}</td>
+                    <td><span class="badge badge-asd">{{ row.m_asd_yes }} / 15</span></td>
+                    <td><span class="badge badge-td">{{ row.m_ctrl_yes }} / 13</span></td>
+                    <td><strong>{{ row.total_yes }}</strong></td>
+                    <td>{{ row.total_no }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="progress-track" style="flex: 1;">
+                                <div class="progress-fill" style="width: {{ row.pct_yes }}%; background: #0d9488;"></div>
+                            </div>
+                            <span style="font-size: 11.5px; font-weight: 700; min-width: 40px;">{{ row.pct_yes }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if recent_submissions %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Recent User Risk Quiz Submissions</h2>
+            <div class="card-subtitle">Captured from the interactive 23-Question Autism Risk Quiz</div>
+        </div>
+        <span class="badge badge-navy">Local CSV</span>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Submitted At</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Family ASD</th>
+                    <th>Jaundice</th>
+                    <th>Chickenpox</th>
+                    <th>Risk %</th>
+                    <th>Risk Level</th>
+                    <th>Flags</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_submissions %}
+                <tr>
+                    <td><code>{{ row.get('Submitted at', '-') }}</code></td>
+                    <td><strong>{{ row.get('Name', '-') }}</strong></td>
+                    <td>{{ row.get('Gender', '-') }}</td>
+                    <td>{{ row.get('Family_ASD', '-') }}</td>
+                    <td>{{ row.get('Jaundice', '-') }}</td>
+                    <td>{{ row.get('Chickenpox', '-') }}</td>
+                    <td><strong>{{ row.get('Risk_Percentage', '-') }}{% if row.get('Risk_Percentage', '-') != '-' %}%{% endif %}</strong></td>
+                    <td>{{ row.get('Risk_Level', 'Saved') }}</td>
+                    <td>{{ row.get('Total_Flags', '-') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

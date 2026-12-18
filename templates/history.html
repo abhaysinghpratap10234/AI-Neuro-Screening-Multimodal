@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner info">
+    <span>🕒</span>
+    <div>
+        <strong>Screening History &amp; Longitudinal Progress Tracker:</strong> Search past M-CHAT quiz submissions by child name to compare repeat checkups over time (e.g., 18 months vs. 24 months).
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Search Screening Submissions</h2>
+            <div class="card-subtitle">Filter locally saved records from <code>new_questionnaire_submissions.csv</code></div>
+        </div>
+        <span class="badge badge-teal">{{ records|length }} Matching Records</span>
+    </div>
+
+    <form method="get" action="{{ url_for('history') }}" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 220px;">
+            <label for="q">Child / Participant Name:</label>
+            <input type="text" name="q" id="q" placeholder="Search by name (e.g., Aarav, Meera)..." value="{{ query }}">
+        </div>
+        <div style="min-width: 210px;">
+            <label for="risk">Risk Level Filter:</label>
+            <select name="risk" id="risk">
+                <option value="ALL" {% if risk_filter == 'ALL' %}selected{% endif %}>All Screening Flags</option>
+                <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low Screening Flag</option>
+                <option value="Moderate" {% if risk_filter == 'Moderate' %}selected{% endif %}>Moderate Screening Flag</option>
+                <option value="Elevated" {% if risk_filter == 'Elevated' %}selected{% endif %}>Elevated Screening Flag</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search History</button>
+        {% if query or risk_filter != 'ALL' %}
+        <a href="{{ url_for('history') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if comparison %}
+<div class="card" style="background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%); border: 1px solid #99f6e4;">
+    <div class="card-header">
+        <div>
+            <h2>Progress Comparison for "{{ comparison.child_name }}"</h2>
+            <div class="card-subtitle">Comparing earliest vs. most recent checkup ({{ comparison.visit_count }} total visits)</div>
+        </div>
+        <span class="badge {{ 'badge-td' if comparison.delta <= 0 else 'badge-asd' }}">
+            Change: {{ '+' if comparison.delta > 0 else '' }}{{ comparison.delta }}%
+        </span>
+    </div>
+
+    <div class="grid-3">
+        <div style="padding: 14px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">First Recorded Visit</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--navy-900); margin: 4px 0;">{{ comparison.first_pct }}%</div>
+            <div style="font-size: 12px; color: var(--ink-500);">
+                Date: {{ comparison.first_date }}<br>
+                Age: {{ comparison.first_age }} mo · Flags: {{ comparison.first_flags }}/23
+            </div>
+        </div>
+
+        <div style="padding: 14px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">Latest Recorded Visit</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--navy-900); margin: 4px 0;">{{ comparison.latest_pct }}%</div>
+            <div style="font-size: 12px; color: var(--ink-500);">
+                Date: {{ comparison.latest_date }}<br>
+                Age: {{ comparison.latest_age }} mo · Flags: {{ comparison.latest_flags }}/23
+            </div>
+        </div>
+
+        <div style="padding: 14px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--ink-500);">Trend Summary</div>
+            <div style="font-size: 15px; font-weight: 800; color: var(--teal-700); margin: 6px 0;">{{ comparison.trend_label }}</div>
+            <div style="font-size: 12px; color: var(--ink-500);">Share longitudinal changes with your pediatrician during follow-up visits.</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Submission Log</h2>
+            <div class="card-subtitle">Most recent entries appear first</div>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Submitted At</th>
+                    <th>Name</th>
+                    <th>Age (mo)</th>
+                    <th>Gender</th>
+                    <th>Family ASD</th>
+                    <th>Jaundice</th>
+                    <th>Chickenpox</th>
+                    <th>Risk %</th>
+                    <th>Risk Level</th>
+                    <th>Flags</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td><code>{{ r.get('Submitted at', '-') }}</code></td>
+                    <td><strong>{{ r.get('Name', '-') }}</strong></td>
+                    <td>{{ r.get('Age_Months', '-') }}</td>
+                    <td>{{ r.get('Gender', '-') }}</td>
+                    <td>{{ r.get('Family_ASD', '-') }}</td>
+                    <td>{{ r.get('Jaundice', '-') }}</td>
+                    <td>{{ r.get('Chickenpox', '-') }}</td>
+                    <td><strong>{{ r.get('Risk_Percentage', '-') }}{% if r.get('Risk_Percentage', '-') != '-' %}%{% endif %}</strong></td>
+                    <td>{{ r.get('Risk_Level', '-') }}</td>
+                    <td>{{ r.get('Total_Flags', '-') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--ink-500); font-size: 13.5px;">No matching screening submissions found yet. Complete the <a href="{{ url_for('risk_screening') }}" style="color: var(--teal-700); font-weight: 700;">M-CHAT Risk Quiz</a> to record an entry.</p>
+    {% endif %}
+</div>
+{% endblock %}

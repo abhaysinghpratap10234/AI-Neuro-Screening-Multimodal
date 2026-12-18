@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert-banner disclaimer">
+    <span>⚠️</span>
+    <div>
+        <strong>EEG-Only Prediction Notice:</strong> Supply <strong>EEG brainwave data only</strong> (either by uploading a raw <code>.bdf</code> / <code>.csv</code> EEG recording or entering extracted EEG spectral &amp; Hjorth metrics). Predictions are computed directly by your trained EEG-only ML models (<a href="{{ url_for('model_performance') }}" style="text-decoration: underline; font-weight: 700;">see cross-validation benchmarks</a>) and are strictly for academic research—not a clinical diagnosis.
+    </div>
+</div>
+
+{% if eeg_result %}
+<div class="risk-banner risk-{{ eeg_result.banner_tier }}">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px;">
+            <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 800;">
+                EEG Research Pattern Alignment ({{ eeg_result.primary_model }})
+            </div>
+            <h2 style="font-size: 28px; font-weight: 800; margin: 6px 0 6px;">
+                {{ eeg_result.dominant_pct }}% {{ eeg_result.predicted_group }}-Aligned Pattern
+            </h2>
+            <p style="font-size: 13.5px; margin-bottom: 6px;">
+                <strong>Input Source:</strong> {{ eeg_result.source_info }}<br>
+                <span style="font-size: 12.5px; color: var(--ink-700);">Reflects statistical similarity to research cohorts—not a medical diagnosis.</span>
+            </p>
+            {% if eeg_result.secondary_model %}
+            <p style="font-size: 13px;">
+                <strong>{{ eeg_result.secondary_model }} Comparison:</strong>
+                {{ eeg_result.secondary_asd_pct }}% ASD &nbsp;|&nbsp; {{ eeg_result.secondary_td_pct }}% TD
+            </p>
+            {% endif %}
+            <div class="no-print" style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+                {% if report_id %}
+                <a href="{{ url_for('download_report', report_id=report_id) }}" class="btn btn-primary" style="font-size: 13px;">
+                    <span>📄</span> Download PDF Report
+                </a>
+                {% endif %}
+                <button type="button" class="btn btn-secondary" onclick="window.print()" style="font-size: 13px;">
+                    <span>🖨️</span> Print Summary
+                </button>
+            </div>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.92); padding: 18px 22px; border-radius: 14px; min-width: 290px; border: 1px solid rgba(0,0,0,0.08);">
+            <div class="progress-bar-wrapper" style="margin-top: 0;">
+                <div class="progress-header">
+                    <span><strong>ASD-Aligned Pattern</strong></span>
+                    <strong style="color: #dc2626;">{{ eeg_result.asd_pct }}%</strong>
+                </div>
+                <div class="progress-track" style="height: 11px;">
+                    <div class="progress-fill" style="width: {{ eeg_result.asd_pct }}%; background: #ef4444;"></div>
+                </div>
+            </div>
+
+            <div class="progress-bar-wrapper" style="margin-bottom: 0;">
+                <div class="progress-header">
+                    <span><strong>TD-Aligned Pattern</strong></span>
+                    <strong style="color: #059669;">{{ eeg_result.td_pct }}%</strong>
+                </div>
+                <div class="progress-track" style="height: 11px;">
+                    <div class="progress-fill" style="width: {{ eeg_result.td_pct }}%; background: #10b981;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if eeg_result.extracted_summary %}
+    <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        {% for k, v in eeg_result.extracted_summary.items() %}
+        <div style="background: rgba(255,255,255,0.92); padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.08); font-size: 12.5px;">
+            <span style="color: var(--ink-500); font-weight: 600;">{{ k }}:</span>
+            <strong style="color: var(--navy-900);">{{ v }}{% if 'Relative' in k %}%{% endif %}</strong>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if eeg_result.plot_b64 %}
+    <div style="margin-top: 18px; background: #ffffff; border-radius: 12px; padding: 14px; border: 1px solid rgba(0,0,0,0.08); text-align: center;">
+        <img src="data:image/png;base64,{{ eeg_result.plot_b64 }}" alt="Uploaded EEG Signal Plot" style="max-width: 100%; height: auto; border-radius: 8px;">
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Input Mode Selector -->
+<div class="tab-bar">
+    <button type="button" id="btn-eeg-upload" class="btn {{ 'btn-primary' if active_mode != 'manual' else 'btn-secondary' }}" onclick="switchEegMode('upload')">
+        <span>📁</span> Upload Raw EEG File (.bdf or .csv)
+    </button>
+    <button type="button" id="btn-eeg-manual" class="btn {{ 'btn-primary' if active_mode == 'manual' else 'btn-secondary' }}" onclick="switchEegMode('manual')">
+        <span>🎛️</span> Enter EEG Signal Features Manually
+    </button>
+</div>
+
+<!-- MODE 1: UPLOAD RAW EEG FILE -->
+<div id="panel-eeg-upload" class="card" style="display: {{ 'none' if active_mode == 'manual' else 'block' }};">
+    <div class="card-header">
+        <div>
+            <h2>Upload User EEG Recording (.bdf or .csv)</h2>
+            <div class="card-subtitle">Automatically extracts EEG features, renders waveform/spectrum plots, and predicts ASD vs TD (%)</div>
+        </div>
+        <span class="badge badge-teal">EEG-Only ML Pipeline</span>
+    </div>
+
+    <form method="post" action="{{ url_for('eeg_quiz') }}" enctype="multipart/form-data">
+        <input type="hidden" name="input_mode" value="upload">
+
+        <div style="padding: 24px; border: 2px dashed #94a3b8; border-radius: 14px; background: var(--slate-50); margin-bottom: 18px;">
+            <label for="eeg_file" style="font-size: 14px; color: var(--navy-900); margin-bottom: 8px;">
+                Select EEG File (<code>.bdf</code> or <code>.csv</code>):
+            </label>
+            <input type="file" name="eeg_file" id="eeg_file" accept=".bdf,.csv" required style="padding: 12px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px;">
+            <p style="font-size: 12.5px; color: var(--ink-500); margin-top: 10px; line-height: 1.6;">
+                • <strong>BioSemi <code>.bdf</code> recording</strong> (like <code>C:\projects\CAPSTONE\SFARI_EEG_Selected_103\sub-...\*.bdf</code>): Extracts all 49 SFARI statistical, Hjorth &amp; Welch PSD features and runs <code>sfari_random_forest.joblib</code> &amp; <code>sfari_logistic_regression.joblib</code>.<br>
+                • <strong>8-Channel Raw <code>.csv</code> recording</strong> (like Mendeley <code>ASD_Subject_01.csv</code> / <code>CTRL_Subject_01.csv</code>): Extracts 32 channel statistics (CV, Entropy, Kurtosis, Skewness) and runs <code>eeg_only_model.joblib</code>.<br>
+                • <strong>Pre-extracted SFARI Feature <code>.csv</code></strong>: Runs the 49-feature SFARI pipeline directly.
+            </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding: 13px 28px; font-size: 14.5px;">
+            <span>🧠</span> Analyze EEG &amp; Predict ASD vs TD (%)
+        </button>
+    </form>
+</div>
+
+<!-- MODE 2: MANUAL EEG FEATURES FORM -->
+<div id="panel-eeg-manual" class="card" style="display: {{ 'block' if active_mode == 'manual' else 'none' }};">
+    <div class="card-header">
+        <div>
+            <h2>Enter EEG Signal Features Manually (SFARI 49-Feature Pipeline)</h2>
+            <div class="card-subtitle">Enter measured EEG band powers, Hjorth parameters, and signal statistics (no behavioral questions)</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" onclick="fillEegSample('td')" style="font-size: 12px; padding: 7px 12px;">
+                Demo: Sample TD EEG
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="fillEegSample('asd')" style="font-size: 12px; padding: 7px 12px;">
+                Demo: Sample ASD EEG
+            </button>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('eeg_quiz') }}">
+        <input type="hidden" name="input_mode" value="manual">
+
+        <div class="form-grid">
+            {% for f in manual_fields %}
+            <div class="form-group">
+                <label for="f_{{ f.name }}">{{ f.label }}</label>
+                <input
+                    type="number"
+                    step="any"
+                    name="{{ f.name }}"
+                    id="f_{{ f.name }}"
+                    value="{{ manual_values.get(f.name, defaults.get(f.name, '')) if manual_values else defaults.get(f.name, '') }}"
+                    required
+                >
+                <div style="font-size: 11px; color: var(--ink-500); margin-top: 3px;">{{ f.hint }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 12px; padding: 13px 28px; font-size: 14.5px;">
+            <span>⚡</span> Predict ASD vs TD (%) from EEG Features
+        </button>
+    </form>
+</div>
+
+<script>
+const TD_SAMPLE = {{ td_sample | tojson }};
+const ASD_SAMPLE = {{ asd_sample | tojson }};
+
+function switchEegMode(mode) {
+    document.getElementById('panel-eeg-upload').style.display = (mode === 'upload') ? 'block' : 'none';
+    document.getElementById('panel-eeg-manual').style.display = (mode === 'manual') ? 'block' : 'none';
+    document.getElementById('btn-eeg-upload').className = (mode === 'upload') ? 'btn btn-primary' : 'btn btn-secondary';
+    document.getElementById('btn-eeg-manual').className = (mode === 'manual') ? 'btn btn-primary' : 'btn-secondary';
+}
+
+function fillEegSample(kind) {
+    const src = (kind === 'asd') ? ASD_SAMPLE : TD_SAMPLE;
+    for (const [k, v] of Object.entries(src)) {
+        const el = document.getElementById('f_' + k);
+        if (el) el.value = v;
+    }
+}
+</script>
+{% endblock %}
